@@ -1,15 +1,15 @@
 # Give Your 2D Game Its Own Artwork {#sec-ch18}
 
 ::: {.chapter-banner}
-[GAME LAB 18 | Robot Orchard: sprites and assets]{.game-title}
+[GAME LAB 19 | Robot Orchard: sprites and assets]{.game-title}
 [Custom assets]{.skill-chip} [Sprite sheets]{.skill-chip} [Loading]{.skill-chip} [Level data]{.skill-chip}
 :::
 
 ## Overview {.unnumbered}
 
-An **asset** is something a game uses: a picture, a sound, a model, or level data. Good code lets you change an asset without rebuilding the whole game.
+Robot Orchard already has movement, hitboxes, and solid platforms. This chapter gives you two ways to make it your own. Change the robot’s picture or animate its sprite sheet while keeping the same hitbox. Then edit the level data to move platforms and gems and test whether the new route is reachable.
 
-Load your own images, animate a sprite sheet, keep artwork separate from collision, and change a level without rewriting its movement code.
+An **asset** is something the game uses, such as a picture, a sound, or level data. Keeping assets separate from movement rules lets you try new designs by changing a few files.
 
 ::: {.callout-important .setup title="Local HTTP server required" icon="false"}
 

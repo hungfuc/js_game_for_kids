@@ -25,7 +25,9 @@ Repeat **Read → Code → Exercise** throughout the chapter. For game-building 
 
 ## Choose your reading path {.unnumbered}
 
-Chapters 1-17 establish the web and JavaScript foundations. Chapters 18-21 build a complete 2D adventure. Chapters 22-25 introduce Three.js, custom 3D models, and Rapier physics. The later projects take more time and combine earlier ideas; work through them in small experiments.
+Chapters 1–10 teach web and JavaScript foundations. In Chapters 11–15 you make things move, read held keys, and react to hits in small canvas games. Chapter 16 is your chance to design and playtest a small game of your own.
+
+Chapters 17–20 build toward **Robot Orchard**, a scrolling 2D adventure. Start with the timing of each movement update, then use hitboxes to make platforms solid. Next, make the level your own with artwork and layout changes. Finally, connect the level to a scrolling camera, a goal, and a restart flow. Chapters 21–24 take these ideas into 3D with Three.js, custom models, and Rapier physics.
 
 Purple **Advanced Study** blocks are optional deeper dives into HTML, CSS, JavaScript, and game systems. They start open; you can collapse them while following the main path and return later.
 
@@ -62,7 +64,7 @@ Rose blocks help you check your understanding.
 
 A **complete example** includes the setup for that small project. A **code fragment** illustrates one part of a game and relies on the variables or functions discussed nearby. Do not paste every fragment into one file without checking where it belongs: some examples replace earlier versions.
 
-Chapters 11–12 build the first canvas game, Treasure Car, in small steps. Chapters 14–16 use Pong, Breakout, and Snake to explain larger game-building patterns. Each chapter includes a complete small browser example alongside fragments explaining individual rules. Locate its scene, its style, and its actions before changing a fragment. Chapters 18–25 add complete companion projects in the Game Lab. Their chapter snippets explain selected parts; the linked project folders contain the complete runnable source.
+Chapter 11 builds Treasure Car in small steps. Chapters 12–15 put movement and collision to work in Bouncing Ball, Pong, Breakout, and Robot Arena. Chapter 16 uses Catch the Fruit to model the process of designing and playtesting your own one-file game. Chapters 17–24 use complete companion projects in the Game Lab. Their chapter snippets explain selected parts of the runnable projects.
 
 ## A safe learning habit {.unnumbered}
 
@@ -86,12 +88,12 @@ When a program does not work, do not immediately replace it with someone else's 
 | 12 | [Bouncing Ball](chapters/12-bouncing-ball.qmd) | Velocity, wall response | Experiment with movement and edges |
 | 13 | [Pong](chapters/13-pong.qmd) | Keyboard, game loop | Read keys while the game keeps running |
 | 14 | [Breakout](chapters/14-breakout.qmd) | Arrays, collision | Manage many objects |
-| 15 | [Snake](chapters/15-snake.qmd) | Grid logic, state | Update a world one step at a time |
-| 16 | [Game Studio](chapters/16-game-studio.qmd) | Planning, polish, final project | Design your own rules |
-| 17 | [Collision Playground](chapters/17-real-time-2d.qmd) | Input, velocity, fixed steps | Build a predictable real-time loop |
-| 18 | [Platforms and jumping](chapters/18-collision-and-platforms.qmd) | Hitboxes, collision response, gravity | Stop at walls and land on platforms |
-| 19 | [Your own 2D artwork](chapters/19-custom-2d-assets.qmd) | Sprite sheets, loading, level data | Make the game look like your design |
-| 20 | [Robot Orchard](chapters/20-robot-orchard.qmd) | Scrolling, enemies, goals, restart | Finish a complete 2D adventure |
+| 15 | [Robot Arena](chapters/15-robot-explorer.qmd) | Two-player controls, health, computer opponents | Build a robot duel, then a solo battle |
+| 16 | [Game Studio](chapters/16-game-studio.qmd) | Rules, first playable version, playtesting | Design a small game of your own and improve it through feedback |
+| 17 | [Collision Playground](chapters/17-real-time-2d.qmd) | Held keys, speed in pixels per second, fixed updates | Keep movement consistent when drawing happens at different rates |
+| 18 | [Platforms and jumping](chapters/18-collision-and-platforms.qmd) | Hitboxes, gravity, separate horizontal and vertical collision response | Make the robot stop at walls, land, and jump from solid ground |
+| 19 | [Your own 2D artwork](chapters/19-custom-2d-assets.qmd) | Sprite sheets, image loading, level data | Change the robot’s look or redesign the route using the same movement rules |
+| 20 | [Robot Orchard](chapters/20-robot-orchard.qmd) | Scrolling camera, gems, hazards, game states | Playtest a complete route from the starting point to the exit and restart |
 | 21 | [Robot Island Explorer](chapters/21-first-threejs-world.qmd) | Scene, camera, renderer, 3D movement | Build and explore a 3D world |
 | 22 | [3D Asset Workshop](chapters/22-custom-3d-assets.qmd) | GLB models, origins, materials | Customize and import 3D artwork |
 | 23 | [Rapier Drop Lab](chapters/23-rapier-physics.qmd) | Bodies, colliders, bounce, fixed steps | Connect physics to the picture |

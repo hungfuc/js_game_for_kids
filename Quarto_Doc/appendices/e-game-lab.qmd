@@ -22,7 +22,7 @@ For example, a new collectible needs a place and a stored collected state; a rec
 
 | Game or example | Chapters | Local HTTP server? | Internet while playing? | Why? |
 | --- | --- | --- | --- | --- |
-| Structure, Style, and Behavior scene examples; Monster Clicker; Catch the Star; Bouncing Ball; Pong; Breakout; Snake; your one-file Game Studio project | 3–16 | **No** for the supplied one-file examples | No | The game code is in the HTML file. Open that file in a browser. Keep any supplied images beside it. |
+| Structure, Style, and Behavior scene examples; Monster Clicker; Catch the Star; Bouncing Ball; Pong; Breakout; Robot Arena; your one-file Game Studio project | 3–16 | **No** for the supplied one-file examples | No | The game code is in the HTML file. Open that file in a browser. Keep any supplied images beside it. |
 | Collision Playground | 17–18 | **Required** | No | Imports shared JavaScript modules. |
 | Robot Orchard, including its sprite and level examples | 17–20 | **Required** | No | Imports modules and loads local artwork and `level.js`. |
 | Robot Island Explorer | 21–22 | **Required** | **Yes, by default** | Imports Three.js and loads local GLB models. |

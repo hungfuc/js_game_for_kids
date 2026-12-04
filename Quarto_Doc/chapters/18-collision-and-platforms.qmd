@@ -1,15 +1,15 @@
-# Make Objects Collide, Stop, and Jump {#sec-ch17}
+# Build Solid Platforms and Jumps {#sec-ch17}
 
 ::: {.chapter-banner}
-[GAME LAB 17 | Robot Orchard: movement and platforms]{.game-title}
+[GAME LAB 18 | Robot Orchard: movement and platforms]{.game-title}
 [Hitboxes]{.skill-chip} [Collision response]{.skill-chip} [Gravity]{.skill-chip} [Jumping]{.skill-chip}
 :::
 
 ## Overview {.unnumbered}
 
-The artwork helps you see a robot. A simple invisible shape helps the program decide what the robot touches. That shape is its **hitbox** or **collider**.
+[Breakout](14-breakout.qmd) used overlap to recognize a hit, remove a brick, and bounce the ball. In Robot Orchard, reuse overlap tests to keep the robot out of solid walls and platforms. The robot’s **hitbox** is the simple shape the game uses to decide what it touches.
 
-Test rectangle and circle collisions, stop a character at a wall, land on a platform, and allow a jump only when the character is grounded.
+Use the timed updates from the previous chapter to apply gravity. Handle sideways and vertical contact separately so the robot can stop at a wall, bump its head, or land on a platform. A jump starts only while the robot is grounded.
 
 ::: {.callout-important .setup title="Local HTTP server required" icon="false"}
 

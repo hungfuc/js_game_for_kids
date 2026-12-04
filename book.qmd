@@ -80,7 +80,7 @@ Create a folder named `my-first-game`. Save your complete HTML example as `index
 
 A **complete example** includes the setup for that small project. A **code fragment** illustrates one part of a game and relies on the variables or functions discussed nearby. Do not paste every fragment into one file without checking where it belongs: some examples replace earlier versions.
 
-Chapters 7-9 use Pong, Breakout, and Snake to explain larger game-building patterns. Their snippets are building blocks rather than full finished games. Chapters 11-18 add complete companion projects in the Game Lab. Their chapter snippets explain selected parts; the linked project folders contain the complete runnable source.
+Chapters 7-9 use Pong, Breakout, and Robot Arena to explain larger game-building patterns. Their snippets are building blocks rather than full finished games. Chapters 11-18 add complete companion projects in the Game Lab. Their chapter snippets explain selected parts; the linked project folders contain the complete runnable source.
 
 ## A safe learning habit {.unnumbered}
 
@@ -98,7 +98,7 @@ When a program does not work, do not immediately replace it with someone else's 
 | 6 | [Bouncing Ball](#sec-ch06) | Canvas, animation | Draw every frame yourself |
 | 7 | [Pong](#sec-ch07) | Keyboard, game loop | Read keys while the game keeps running |
 | 8 | [Breakout](#sec-ch08) | Arrays, collision | Manage many objects |
-| 9 | [Snake](#sec-ch09) | Grid logic, state | Update a world one step at a time |
+| 9 | [Robot Arena](#sec-ch09) | Two-player controls, health, computer opponents | Build a robot duel, then a solo battle |
 | 10 | [Game Studio](#sec-ch10) | Planning, polish, final project | Design your own rules |
 | 11 | [Collision Playground](#sec-ch11) | Input, velocity, fixed steps | Build a predictable real-time loop |
 | 12 | [Platforms and jumping](#sec-ch12) | Hitboxes, collision response, gravity | Stop at walls and land on platforms |
@@ -1603,95 +1603,358 @@ Add a win condition when every brick is gone.
 
 :::
 
-# Build a World on a Grid {#sec-ch09}
+# Explore, Shoot, and Transform {#sec-ch09}
 
 ::: {.chapter-banner}
 
-[GAME 09 | Snake]{.game-title}
+[GAME 09 | Robot Arena]{.game-title}
 
-[Grid cells]{.skill-chip} [Arrays]{.skill-chip} [Game state]{.skill-chip}
+[Two players]{.skill-chip} [Health and shots]{.skill-chip} [Computer opponents]{.skill-chip}
+
+:::
+
+## Overview {.unnumbered}
+
+Invite a friend into a small 2D arena. Each of you controls a robot, aims by moving, and fires energy shots. Press a key to transform into a faster rover when you need to dodge. Three hits decide the duel.
+
+In the one-player version, you face three computer-controlled robots. The opponents move, line up their shots, and fire without another person pressing their keys. You reuse the arena, robot arrays, movement, shooting, and collision rules.
+
+Start with the two-player version. Use **Read → Code → Exercise** for each new rule. Once the duel works, add the computer controller and test the one-player version.
+
+## Learning Objectives {.unnumbered}
+
+By the end of this chapter, you can:
+
+- control two robots independently with one keyboard
+- store robot health, direction, and form in arrays
+- loop through arrays of robots and energy shots
+- transform a robot by changing a Boolean value
+- detect hits and decide when a round ends
+- write a simple computer controller that moves, aims, and fires
+- pause and restart a game without creating extra timers
+
+::: {.callout-note .big-idea title="Structure → Style → Behavior" icon="false"}
+
+**Build the scene structure → Style the scene → Program game behavior.**
+
+- **Build the scene structure:** Prepare the canvas, control instructions, health display, and Start, Pause, and Restart buttons. Describe each robot and shot with data.
+- **Style the scene:** Use blue and red to distinguish teams. Draw a health bar, wheels for rover form, and a yellow marker for aim.
+- **Behavior:** Read each controller, move the robots, update shots, reduce health on a hit, and check the result.
+
+Reuse parts that already work. Add one rule at a time, predict a result, and check it before moving on.
 
 :::
 
 ::: {.callout-note .code-guide title="How to use the code pieces" icon="false"}
 
-The short snippets below explain individual rules. The complete browser example later in this chapter combines them into a playable page.
+In Sections 15.2 and 15.3, put the snippets together in `movement.html` to test both players’ keys. Starting in Section 15.4, find the new rules in the complete examples and try them there. Save the two-player game as `two-player.html` and the one-player game as `one-player.html`. Keep both files together if you want their navigation links to work. Each game also runs on its own.
 
 :::
 
-::: {.callout-tip .mission title="Your mission" icon="false"}
+## Plan two versions of one arena
 
-By the end of this chapter, you can:
+In the two-player version, both robots follow keyboard input. In the one-player version, the computer decides how its robots move, aim, and shoot.
 
-- represent positions as grid cells
-- store the snake as an array
-- update the world one step at a time
-- detect self and wall collisions
+| Version | Who controls the robots? | Starting health | Goal |
+| --- | --- | --- | --- |
+| **Two-player version** | Two people share one keyboard | Each player has 3 HP | Reduce the other robot to 0 HP |
+| **One-player version** | You control blue; the computer controls three red robots | You have 5 HP; each opponent has 2 HP | Defeat all three opponents before your health reaches 0 |
 
-:::
+HP means **health points**. Each energy shot removes one point. Robots do not damage each other by touching. They can pass over one another and the decorative landmarks; the arena edges keep them on screen.
 
-::: {.callout-note .big-idea title="The big idea" icon="false"}
+![The two versions use different controllers but share the robot rules.](Quarto_Doc/figures/chapter_15/arena-controllers.svg){#fig-ch15-controllers fig-alt="Two human controllers in the two-player version or a human and computer controllers in the one-player version feed the same movement, shooting, health, and drawing rules." width="100%"}
 
-Snake becomes easier when the world is a grid. Instead of moving by tiny pixels, the snake moves one cell at a time.
+**Read the picture:** A controller decides what a robot wants to do. The shared game rules carry out that decision. You do not need a second collision system just because the opponent is controlled by the computer.
 
-:::
+| Robot | Move and aim | Hold to shoot | Press to transform |
+| --- | --- | --- | --- |
+| Blue robot, both versions | W, A, S, D | F | G |
+| Player 2, red, two-player version only | Arrow keys | K | L |
 
-## A snake is a list of body cells
+**Code:** Open the [version chooser](Quarto_Doc/games/robot-arena/index.html). Try the two-player version with a friend before studying the implementation. Use **Start round**, then move and fire. Pause when you need time to discuss the rules.
 
-The first item can be the head. Each cell stores x and y coordinates.
+**Exercise — Structure:** Write down the two players' keys and the rule for winning. Explain which controller disappears when you switch to the one-player version.
 
-![A grid game stores positions as x/y cells.](../figures/chapter_09/snake-grid.png){#fig-ch09 fig-alt="A snake occupies three adjacent cells in a grid. A food cell is above and to the right of the head." width="100%"}
+## Store each robot in an array
 
-**Read the picture:** Each square is one cell, not one screen pixel. The head is the first item in the body array. The arrow points toward food; it does not allow a diagonal move. Move one horizontal or vertical cell per step.
+A robot needs a position, a direction, a team, health, and a form. The `makeRobot()` function puts these values into a JavaScript array. Every robot uses the same order. We give the indexes names so we can write `robot[X]` for the horizontal position and `robot[HP]` for the current health.
+
+**Code:** Save this page as `movement.html`. Replace the comment inside `<script>` with the JavaScript blocks from this section and the next one, in order.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Robot Arena Movement</title>
+</head>
+<body>
+  <p>Blue moves with W, A, S, D. Red moves with the arrow keys.</p>
+  <canvas id="game" width="720" height="420" style="border: 1px solid"></canvas>
+  <script>
+    // Paste the JavaScript for the movement exercise here.
+  </script>
+</body>
+</html>
+```
 
 ```javascript
-let snake = [
-  { x: 5, y: 5 },
-  { x: 4, y: 5 },
-  { x: 3, y: 5 }
+const X = 0, Y = 1, SIZE = 2;
+const DX = 3, DY = 4, COLOR = 5, TEAM = 6;
+const ID = 7, NAME = 8, HP = 9, MAX_HP = 10;
+const ROVER = 11, COOLDOWN = 12;
+
+function makeRobot(id, name, x, y, color, team, hp) {
+  return [x, y, 28, id === 0 ? 1 : -1, 0, color, team, id, name, hp, hp, false, 0];
+}
+```
+
+The first three slots hold the position and size. The next two hold the direction. Player 1 starts with `DX` set to `1` (right) and Player 2 starts with `DX` set to `-1` (left). Both start with `DY` set to `0`.
+
+We put the starting health into two slots. `robot[HP]` goes down when the robot is hit. `robot[MAX_HP]` keeps the starting value for the health bar. `robot[ROVER]` starts as `false` for robot form and switches to `true` for rover form. `robot[COOLDOWN]` counts how many updates remain before the robot may shoot again. The ID identifies the owner of a shot, and the team decides who can be hit.
+
+Now make an outer array containing both robots. `robots[0]` gives you Player 1’s array. `robots[0][X]` gives you that robot’s horizontal position.
+
+```javascript
+const robots = [
+  makeRobot(0, "P1", 70, 196, "#2463bb", "blue", 3),
+  makeRobot(1, "P2", 622, 196, "#bb4057", "red", 3)
 ];
 ```
 
-## Move by creating a new head
+**Exercise — Structure:** Find the first value stored in each robot array. Predict which robot starts farther to the right, then check the canvas after you add movement.
 
-We calculate a new head from the old head and the current direction. Then `unshift` adds it to the front. `pop` removes the last tail cell.
+## Remember held keys for both players
+
+A single “current key” variable cannot remember that two people are moving at once. Use a `Set` to remember every held control key. A set stores each value at most once.
+
+Each player’s keys go into an array in the same order. For example, `controls[0][LEFT]` is `"KeyA"`, and `controls[1][LEFT]` is `"ArrowLeft"`. The last two slots are for shooting and transforming in the complete game.
 
 ```javascript
-const head = snake[0];
-const newHead = { x: head.x + dx, y: head.y + dy };
-snake.unshift(newHead);
-snake.pop();
+const LEFT = 0, RIGHT = 1, UP = 2, DOWN = 3;
+const FIRE = 4, TRANSFORM = 5;
+
+const controls = [
+  ["KeyA", "KeyD", "KeyW", "KeyS", "KeyF", "KeyG"],
+  ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "KeyK", "KeyL"]
+];
 ```
 
-## Grow when food is eaten
-
-If the head lands on food, do not remove the tail that step. The snake becomes one cell longer.
+**Code:** Add this block after the arrays in `movement.html`. The keydown listener adds a key’s code to the set, and the keyup listener removes it. `controls.flat()` makes one list of control keys. The listener calls `preventDefault()` for those keys so the arrow keys move the red robot without scrolling the page.
 
 ```javascript
-if (newHead.x === food.x && newHead.y === food.y) {
-  score++;
-  placeFood();
-} else {
-  snake.pop();
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const keys = new Set();
+const usedKeys = controls.flat();
+
+window.addEventListener("keydown", event => {
+  if (!usedKeys.includes(event.code)) return;
+  event.preventDefault();
+  keys.add(event.code);
+});
+window.addEventListener("keyup", event => keys.delete(event.code));
+window.addEventListener("blur", () => keys.clear());
+
+function updateMovement() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (let i = 0; i < robots.length; i++) {
+    const robot = robots[i];
+    const control = controls[i];
+    const right = Number(keys.has(control[RIGHT]));
+    const left = Number(keys.has(control[LEFT]));
+    const dx = right - left;
+
+    let dy = 0;
+    if (dx === 0) {
+      const down = Number(keys.has(control[DOWN]));
+      const up = Number(keys.has(control[UP]));
+      dy = down - up;
+    }
+    robot[X] += dx * 2.5;
+    robot[Y] += dy * 2.5;
+    ctx.fillStyle = robot[COLOR];
+    ctx.fillRect(robot[X], robot[Y], robot[SIZE], robot[SIZE]);
+  }
+}
+
+updateMovement();
+setInterval(updateMovement, 30);
+```
+
+The timer reads the held keys and redraws both robots every 30 milliseconds. The next section traces how those keys become the direction values `dx` and `dy`.
+
+**Try it before moving on:** Open `movement.html` in a browser. Hold D and Left Arrow together. The blue square should move right and the red square should move left. Release just D and check that blue stops while red keeps moving. If a square goes off the canvas, reload to put both squares back at their starting positions.
+
+## Move and aim with shared rules
+
+In the complete two-player game, `update()` calls `controlRobot()` for each player. The `control` array tells it which keys to check for that player.
+
+**Turn a key check into a number.** For Player 1, `control[RIGHT]` is `"KeyD"`. The expression `keys.has(control[RIGHT])` asks whether D is held and gives `true` or `false`. JavaScript's built-in `Number()` converts `true` to `1` and `false` to `0`, so the two key checks can be subtracted.
+
+**Find the horizontal direction first.** Subtract the left key's value from the right key's value to get `dx`. Right alone gives `1 - 0 = 1` (right), and left alone gives `0 - 1 = -1` (left). Both keys held give `1 - 1 = 0`, and both released give `0 - 0 = 0`.
+
+**Check vertical movement when `dx` is zero.** Start with `dy = 0`. If there is no horizontal movement, subtract the up key's value from the down key's value. On a canvas, `y` increases downward, so `dy = 1` means down and `dy = -1` means up. When `dx` is nonzero, `dy` stays at zero and the robot moves only sideways.
+
+![Trace two key combinations from key checks to movement.](Quarto_Doc/figures/chapter_15/arena-key-directions.svg){#fig-ch15-key-directions fig-alt="Held keys count as 1 and released keys count as 0. Holding D and W gives dx = 1 minus 0 and dy = 0, so the robot goes right. Holding only W gives dx = 0 minus 0 and dy = 0 minus 1, so it goes up." width="100%"}
+
+`controlRobot()` passes the resulting directions and the robot's speed to `move()`. For example, a robot with `dx = -1` and speed `2.5` moves `-1 * 2.5` pixels along the x-axis, or 2.5 pixels left. The next section explains the call to `fire()`.
+
+```javascript
+function controlRobot(robot, control) {
+  if (robot[HP] <= 0) return;
+  const right = Number(keys.has(control[RIGHT]));
+  const left = Number(keys.has(control[LEFT]));
+  const dx = right - left;
+
+  let dy = 0;
+  if (dx === 0) {
+    const down = Number(keys.has(control[DOWN]));
+    const up = Number(keys.has(control[UP]));
+    dy = down - up;
+  }
+  move(robot, dx, dy, robot[ROVER] ? 4 : 2.5);
+  if (keys.has(control[FIRE])) fire(robot);
+}
+```
+The shared movement function saves the last direction in `robot[DX]` and `robot[DY]` for aiming. It uses `Math.min()` and `Math.max()` to keep each position between zero and the far edge, allowing room for the robot’s size.
+
+```javascript
+function move(robot, dx, dy, speed) {
+  if (dx === 0 && dy === 0) return;
+  robot[DX] = dx;
+  robot[DY] = dy;
+  robot[X] = Math.max(0, Math.min(canvas.width - robot[SIZE], robot[X] + dx * speed));
+  robot[Y] = Math.max(0, Math.min(canvas.height - robot[SIZE], robot[Y] + dy * speed));
+}
+```
+The keydown listener checks each player’s transform key. It skips automatic repeats so one press changes the form once.
+
+```javascript
+if (event.code === controls[i][TRANSFORM] && !event.repeat && robots[i][HP] > 0) {
+  robots[i][ROVER] = !robots[i][ROVER];
 }
 ```
 
-## Prevent instant reverse direction
+Robot form moves `2.5` pixels per update. Rover form moves `4`. The yellow marker shows the direction of the next shot. To aim somewhere else, move in that direction.
 
-If the snake is moving right, switching directly to left would make the head collide with the body. Check the old direction before accepting the new one.
+**Code:** Open the [two-player game](Quarto_Doc/games/robot-arena/two-player.html) and choose **Start round**. Move each robot against all four edges. Press G or L to switch forms and compare how far each moves during a short held key press.
+
+**Exercise — Behavior:** A 720-pixel-wide arena contains a 28-pixel robot. Predict its largest allowed `x`, then check the clamp: `720 - 28` is `692`.
+
+## Fire one energy shot per robot
+
+The `shots` array holds the shots in the arena. Each item is itself an array containing that shot’s position, size, direction, color, and team, followed by its owner’s ID and a Boolean that says whether it is active. The `fire()` function checks whether the robot can shoot before adding another item.
 
 ```javascript
-if (e.key === "ArrowLeft" && dx !== 1) {
-  dx = -1;
-  dy = 0;
+const SHOT_OWNER = 7, SHOT_ACTIVE = 8;
+
+function fire(robot) {
+  if (robot[HP] <= 0 || robot[COOLDOWN] > 0) return;
+
+  const hasShot = shots.some(shot => shot[SHOT_OWNER] === robot[ID]);
+  if (hasShot) return;
+
+  const newShot = [robot[X] + 10, robot[Y] + 10, 8, robot[DX], robot[DY],
+    robot[COLOR], robot[TEAM], robot[ID], true];
+  shots.push(newShot);
+  robot[COOLDOWN] = 15;
 }
 ```
+**Check the shots with `some()`.** JavaScript’s array method `some()` runs a test on the items in an array. It returns `true` as soon as an item passes. It returns `false` if every item fails or the array is empty. Here, `shot` in `shot => ...` is the current item. The expression after the arrow compares that shot’s owner ID with the ID of the robot trying to fire. If they match, `hasShot` is `true` and `return` ends the function.
 
-## Play Snake in your browser {.unnumbered}
+**Add a shot with `push()`.** If the robot can fire, the function builds the `newShot` array. It copies the robot’s direction so turning afterward leaves the shot traveling the same way. `shots.push(newShot)` appends the whole shot array as **one item** at the end of `shots`. The existing shots stay in place.
 
-Save this page as `index.html`, or open `workspace/chapter9-snake/index.html`. The snake is an array of grid cells. Each step creates a new head; eating food keeps the tail, while an ordinary step removes it. Arrow keys choose a new direction, and Restart begins again after a collision.
+![Player 2 checks for a matching owner, then adds a shot to the end of the array.](Quarto_Doc/figures/chapter_15/arena-shot-array.svg){#fig-ch15-shot-array fig-alt="Player 2 has robot ID 1. The first shot belongs to ID 0, so some returns false. Push appends the shot owned by ID 1 at index 1. Checking again with both shots in the array returns true." width="100%"}
 
-[COMPLETE EXAMPLE | `index.html`]{.code-label}
+A robot can fire only while it has health, has no shot in the arena, and has a cooldown of zero. After a shot is added, the function sets the cooldown to `15`. Each game update counts it down toward zero. Holding the fire key keeps trying on later updates.
+
+**Code:** Fire, then turn. Watch the shot continue in its original direction. Fire toward an empty edge and wait for the shot to leave before firing again.
+
+**Exercise — Behavior:** Have both players fire from their starting positions. Explain why each player can have a shot even though each robot's limit is one.
+
+## Detect a hit and change health
+
+Use the rectangle-overlap rule from Breakout. The shot and robot must overlap on both axes:
+
+```javascript
+function overlaps(a, b) {
+  return a[X] < b[X] + b[SIZE] && a[X] + a[SIZE] > b[X] &&
+         a[Y] < b[Y] + b[SIZE] && a[Y] + a[SIZE] > b[Y];
+}
+```
+The shot update moves every shot, looks for an opposing robot, and removes used or off-screen shots:
+
+```javascript
+function updateShots() {
+  for (const shot of shots) {
+    shot[X] += shot[DX] * 8;
+    shot[Y] += shot[DY] * 8;
+    for (const robot of robots) {
+      if (robot[HP] > 0 && robot[TEAM] !== shot[TEAM] && overlaps(shot, robot)) {
+        robot[HP]--;
+        shot[SHOT_ACTIVE] = false;
+        break;
+      }
+    }
+    if (shot[X] + shot[SIZE] < 0 || shot[X] > canvas.width ||
+        shot[Y] + shot[SIZE] < 0 || shot[Y] > canvas.height) shot[SHOT_ACTIVE] = false;
+  }
+  shots = shots.filter(shot => shot[SHOT_ACTIVE]);
+}
+```
+The team check prevents a shot from damaging its own robot or a teammate. `break` stops checking other robots after one hit. The shot becomes inactive, then `filter` keeps only active shots. One shot cannot take away health twice.
+
+A robot with zero health is not drawn and cannot move or shoot. Its existing shots may still land during that same update. If both players lose their final health point in the same update, the round is a draw.
+
+**Code:** Leave Player 2 still and hold F. Count three hits. Restart, then let Player 2 try the same thing with K.
+
+**Exercise — Behavior:** Dodge one shot by moving vertically. Explain why being near a shot does not always count as a hit.
+
+## Give each round a beginning and an ending
+
+The `phase` variable describes the round:
+
+| Phase | What happens? |
+| --- | --- |
+| `ready` | Instructions and robots are visible; Start round begins play |
+| `playing` | Controllers, movement, and shots update |
+| `paused` | The world stays still; Resume continues the round |
+| `ended` | The result is visible; Restart prepares another round |
+
+Here is the two-player version's complete update order:
+
+```javascript
+function update() {
+  if (phase !== "playing") return;
+  for (const robot of robots) robot[COOLDOWN] = Math.max(0, robot[COOLDOWN] - 1);
+  for (let i = 0; i < controls.length; i++) controlRobot(robots[i], controls[i]);
+  updateShots();
+  const p1Lost = robots[0][HP] <= 0;
+  const p2Lost = robots[1][HP] <= 0;
+  if (p1Lost || p2Lost) {
+    result = p1Lost && p2Lost ? "Draw!" : p1Lost ? "Player 2 wins!" : "Player 1 wins!";
+    phase = "ended";
+    keys.clear();
+  }
+  draw();
+}
+```
+The first line freezes the world unless the round is playing. Health is checked after all shots have moved, so a same-update draw is possible. Clearing the keys at the end prevents an old held key from carrying into another round.
+
+`reset()` restores both robots, their health and forms, an empty shot list, and the ready phase. It does not start another timer. The single `setInterval(update, 30)` belongs at startup, outside `reset()`.
+
+Switching away from the window or hiding the page pauses a playing round. Returning does not resume it automatically: use **Resume**. Releasing a key removes it from the set even when a canvas no longer has focus.
+
+**Code:** Pause while a shot is flying. Check that it stays still. Resume, then choose Restart and check that health, forms, positions, shots, and the ready message reset.
+
+**Exercise — Behavior:** Explain why Restart prepares a new round instead of immediately starting a battle.
+
+## Play the two-player version {.unnumbered}
+
+Open the [two-player companion game](Quarto_Doc/games/robot-arena/two-player.html), or open `workspace/chapter15-robot-explorer/two-player.html`. To build your own copy, save this complete example as `two-player.html` and open it in a browser. It needs no server or libraries. Choose **Start round**; if the keys stop reaching the game, click the arena to focus it.
+
+[COMPLETE TWO-PLAYER EXAMPLE | `two-player.html`]{.code-label}
 
 ```html
 <!doctype html>
@@ -1699,152 +1962,725 @@ Save this page as `index.html`, or open `workspace/chapter9-snake/index.html`. T
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Snake Grid</title>
+  <title>Robot Arena | Two-player version</title>
   <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #e8f8ef; color: #193b2d; font-family: system-ui, sans-serif; }
-    main { padding: 24px; border: 3px solid #193b2d; border-radius: 18px; background: white; }
-    h1 { margin: 0 0 8px; color: #24875d; }
-    canvas { display: block; border: 2px solid #193b2d; background: #f4fff8; }
-    button { margin-top: 10px; padding: 8px 14px; font: inherit; }
+    body { margin: 0; padding: 24px; background: #e9f4ff; color: #17324d; font-family: system-ui, sans-serif; }
+    main { max-width: 760px; margin: auto; padding: 24px; background: white; border-radius: 18px; }
+    h1 { margin: 12px 0; } a { color: #215cb0; }
+    nav { display: flex; flex-wrap: wrap; gap: 16px; }
+    canvas { display: block; width: 100%; background: #edf9e8; border: 2px solid #17324d; box-sizing: border-box; }
+    canvas:focus { outline: 3px solid #e5a521; outline-offset: 3px; }
+    button { margin: 4px 8px 0 0; padding: 10px 18px; font: inherit; cursor: pointer; }
+    #status { min-height: 1.5em; font-weight: bold; }
+    .controls { padding: 12px; background: #f0f5fc; border-radius: 8px; line-height: 1.7; }
+    kbd { font-family: inherit; font-weight: bold; }
   </style>
 </head>
 <body>
   <main>
-    <h1>Snake Grid</h1>
-    <p>Use arrow keys. Eat the red food; avoid walls and your body.</p>
-    <canvas id="game" width="400" height="400"></canvas>
-    <p id="status">Score: 0</p>
+    <nav aria-label="Game versions"><a href="index.html">Choose a version</a><a href="two-player.html">Two-player version</a><a href="one-player.html">One-player version</a></nav>
+    <h1>Robot Arena</h1>
+    <h2>Two-player version</h2>
+    <p>Two players share one keyboard. Each robot has 3 HP. Land three hits to win.</p>
+    <p class="controls"><strong>Player 1 (blue):</strong> <kbd>W A S D</kbd> move, <kbd>F</kbd> shoot, <kbd>G</kbd> transform.<br>
+      <strong>Player 2 (red):</strong> <kbd>Arrow keys</kbd> move, <kbd>K</kbd> shoot, <kbd>L</kbd> transform.</p>
+    <p>Move to aim. Hold the fire key to shoot. Rover form moves faster; both forms can shoot.</p>
+    <canvas id="game" width="720" height="420" tabindex="0" aria-label="Robot Arena. Controls are listed above. Start the round with the button below."></canvas>
+    <p id="hud"></p>
+    <p id="status" role="status"></p>
+    <button id="start" type="button">Start round</button>
+    <button id="pause" type="button">Pause</button>
     <button id="restart" type="button">Restart</button>
   </main>
   <script>
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
     const status = document.getElementById("status");
-    const cell = 20, count = canvas.width / cell;
-    let snake, food, dx, dy, score, gameOver, turned;
+    const hud = document.getElementById("hud");
+    const start = document.getElementById("start");
+    const pause = document.getElementById("pause");
+    const keys = new Set();
+    let robots, shots, phase, result;
+
+    const X = 0, Y = 1, SIZE = 2;
+    const DX = 3, DY = 4, COLOR = 5, TEAM = 6;
+    const ID = 7, NAME = 8, HP = 9, MAX_HP = 10;
+    const ROVER = 11, COOLDOWN = 12;
+    const SHOT_OWNER = 7, SHOT_ACTIVE = 8;
+
+    function makeRobot(id, name, x, y, color, team, hp) {
+      return [x, y, 28, id === 0 ? 1 : -1, 0, color, team, id, name, hp, hp, false, 0];
+    }
+
+    const LEFT = 0, RIGHT = 1, UP = 2, DOWN = 3;
+    const FIRE = 4, TRANSFORM = 5;
+    const controls = [
+      ["KeyA", "KeyD", "KeyW", "KeyS", "KeyF", "KeyG"],
+      ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "KeyK", "KeyL"]
+    ];
 
     function reset() {
-      snake = [{ x: 5, y: 5 }, { x: 4, y: 5 }, { x: 3, y: 5 }];
-      food = { x: 8, y: 5 };
-      dx = 1; dy = 0; score = 0; gameOver = false; turned = false;
-      status.textContent = "Score: 0";
+      robots = [
+        makeRobot(0, "P1", 70, 196, "#2463bb", "blue", 3),
+        makeRobot(1, "P2", 622, 196, "#bb4057", "red", 3)
+      ];
+      shots = [];
+      keys.clear();
+      phase = "ready";
+      result = "";
       draw();
     }
 
-    function placeFood() {
-      do {
-        food = { x: Math.floor(Math.random() * count), y: Math.floor(Math.random() * count) };
-      } while (snake.some(part => part.x === food.x && part.y === food.y));
-    }
-
-    window.addEventListener("keydown", e => {
-      const turns = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
-      const next = turns[e.key];
-      if (!next) return;
-      e.preventDefault();
-      if (!turned && (next[0] !== -dx || next[1] !== -dy)) {
-        [dx, dy] = next;
-        turned = true;
+    const usedKeys = controls.flat();
+    canvas.addEventListener("keydown", event => {
+      if (!usedKeys.includes(event.code)) return;
+      event.preventDefault();
+      if (phase !== "playing") return;
+      keys.add(event.code);
+      for (let i = 0; i < controls.length; i++) {
+        if (event.code === controls[i][TRANSFORM] && !event.repeat && robots[i][HP] > 0) {
+          robots[i][ROVER] = !robots[i][ROVER];
+        }
       }
     });
-    document.getElementById("restart").addEventListener("click", reset);
+    window.addEventListener("keyup", event => keys.delete(event.code));
+    canvas.addEventListener("blur", () => keys.clear());
 
-    function step() {
-      if (gameOver) return;
-      const head = snake[0];
-      const newHead = { x: head.x + dx, y: head.y + dy };
-      const eating = newHead.x === food.x && newHead.y === food.y;
-      const body = eating ? snake : snake.slice(0, -1);
-      if (newHead.x < 0 || newHead.x >= count || newHead.y < 0 || newHead.y >= count ||
-          body.some(part => part.x === newHead.x && part.y === newHead.y)) {
-        gameOver = true;
-        status.textContent = "Game over! Score: " + score + ". Press Restart.";
-        draw();
-        return;
+    function move(robot, dx, dy, speed) {
+      if (dx === 0 && dy === 0) return;
+      robot[DX] = dx;
+      robot[DY] = dy;
+      robot[X] = Math.max(0, Math.min(canvas.width - robot[SIZE], robot[X] + dx * speed));
+      robot[Y] = Math.max(0, Math.min(canvas.height - robot[SIZE], robot[Y] + dy * speed));
+    }
+
+    function controlRobot(robot, control) {
+      if (robot[HP] <= 0) return;
+      const right = Number(keys.has(control[RIGHT]));
+      const left = Number(keys.has(control[LEFT]));
+      const dx = right - left;
+
+      let dy = 0;
+      if (dx === 0) {
+        const down = Number(keys.has(control[DOWN]));
+        const up = Number(keys.has(control[UP]));
+        dy = down - up;
       }
-      snake.unshift(newHead);
-      if (eating) {
-        score++;
-        placeFood();
-      } else {
-        snake.pop();
+      move(robot, dx, dy, robot[ROVER] ? 4 : 2.5);
+      if (keys.has(control[FIRE])) fire(robot);
+    }
+
+    function fire(robot) {
+      if (robot[HP] <= 0 || robot[COOLDOWN] > 0) return;
+
+      const hasShot = shots.some(shot => shot[SHOT_OWNER] === robot[ID]);
+      if (hasShot) return;
+
+      const newShot = [robot[X] + 10, robot[Y] + 10, 8, robot[DX], robot[DY],
+        robot[COLOR], robot[TEAM], robot[ID], true];
+      shots.push(newShot);
+      robot[COOLDOWN] = 15;
+    }
+
+    function overlaps(a, b) {
+      return a[X] < b[X] + b[SIZE] && a[X] + a[SIZE] > b[X] &&
+             a[Y] < b[Y] + b[SIZE] && a[Y] + a[SIZE] > b[Y];
+    }
+
+    function updateShots() {
+      for (const shot of shots) {
+        shot[X] += shot[DX] * 8;
+        shot[Y] += shot[DY] * 8;
+        for (const robot of robots) {
+          if (robot[HP] > 0 && robot[TEAM] !== shot[TEAM] && overlaps(shot, robot)) {
+            robot[HP]--;
+            shot[SHOT_ACTIVE] = false;
+            break;
+          }
+        }
+        if (shot[X] + shot[SIZE] < 0 || shot[X] > canvas.width ||
+            shot[Y] + shot[SIZE] < 0 || shot[Y] > canvas.height) shot[SHOT_ACTIVE] = false;
       }
-      turned = false;
-      status.textContent = "Score: " + score;
+      shots = shots.filter(shot => shot[SHOT_ACTIVE]);
+    }
+
+    function update() {
+      if (phase !== "playing") return;
+      for (const robot of robots) robot[COOLDOWN] = Math.max(0, robot[COOLDOWN] - 1);
+      for (let i = 0; i < controls.length; i++) controlRobot(robots[i], controls[i]);
+      updateShots();
+      const p1Lost = robots[0][HP] <= 0;
+      const p2Lost = robots[1][HP] <= 0;
+      if (p1Lost || p2Lost) {
+        result = p1Lost && p2Lost ? "Draw!" : p1Lost ? "Player 2 wins!" : "Player 1 wins!";
+        phase = "ended";
+        keys.clear();
+      }
       draw();
+    }
+
+    function drawRobot(robot) {
+      if (robot[HP] <= 0) return;
+      const x = robot[X];
+      const y = robot[Y];
+      const size = robot[SIZE];
+      ctx.fillStyle = "#17324d";
+      ctx.font = "bold 11px system-ui";
+      ctx.fillText(robot[NAME], x - 2, y - 14);
+      ctx.fillStyle = "#d1dbe5";
+      ctx.fillRect(x, y - 9, size, 4);
+      ctx.fillStyle = "#21804c";
+      ctx.fillRect(x, y - 9, size * robot[HP] / robot[MAX_HP], 4);
+      ctx.fillStyle = robot[COLOR];
+      ctx.fillRect(x, y, size, size);
+      ctx.fillStyle = "#17324d";
+      if (robot[ROVER]) {
+        ctx.fillRect(x - 3, y, 6, 10);
+        ctx.fillRect(x + 25, y, 6, 10);
+        ctx.fillRect(x - 3, y + 18, 6, 10);
+        ctx.fillRect(x + 25, y + 18, 6, 10);
+      } else {
+        ctx.fillRect(x + 5, y + 28, 6, 5);
+        ctx.fillRect(x + 17, y + 28, 6, 5);
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(x + 5, y + 5, 6, 6);
+      ctx.fillRect(x + 17, y + 5, 6, 6);
+      ctx.fillStyle = "#ffe18a";
+      ctx.fillRect(x + 10 + robot[DX] * 13, y + 10 + robot[DY] * 13, 8, 8);
     }
 
     function draw() {
-      ctx.fillStyle = "#f4fff8";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = "#d8eedd";
-      for (let line = 0; line <= count; line++) {
-        ctx.beginPath(); ctx.moveTo(line * cell, 0); ctx.lineTo(line * cell, canvas.height); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, line * cell); ctx.lineTo(canvas.width, line * cell); ctx.stroke();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      // All landmarks are decorative. Robots pass over them and each other.
+      ctx.fillStyle = "#c8e4ba";
+      ctx.fillRect(150, 70, 80, 50);
+      ctx.fillRect(420, 310, 90, 50);
+      ctx.fillStyle = "#b9dfed";
+      ctx.fillRect(310, 55, 100, 45);
+      ctx.fillStyle = "#819bb0";
+      ctx.fillRect(340, 325, 22, 40);
+      ctx.fillStyle = "#ffe18a";
+      ctx.fillRect(336, 320, 30, 10);
+      for (const robot of robots) drawRobot(robot);
+      for (const shot of shots) {
+        ctx.fillStyle = shot[COLOR];
+        ctx.fillRect(shot[X], shot[Y], shot[SIZE], shot[SIZE]);
       }
-      ctx.fillStyle = "#e75454";
-      ctx.fillRect(food.x * cell + 2, food.y * cell + 2, cell - 4, cell - 4);
-      for (const [index, part] of snake.entries()) {
-        ctx.fillStyle = index === 0 ? "#176b49" : "#42ae76";
-        ctx.fillRect(part.x * cell + 1, part.y * cell + 1, cell - 2, cell - 2);
+      hud.textContent = robots.map(robot => robot[NAME] + ": " + robot[HP] + "/" + robot[MAX_HP] +
+        " HP (" + (robot[ROVER] ? "rover" : "robot") + ")").join(" | ");
+      status.textContent = phase === "ready" ? "Ready. Choose Start round." :
+        phase === "paused" ? "Paused. Choose Resume." : phase === "ended" ? result : "Round in progress. Aim, dodge, and transform!";
+      start.textContent = phase === "paused" ? "Resume" : "Start round";
+      start.disabled = phase === "playing" || phase === "ended";
+      pause.disabled = phase !== "playing";
+      if (phase !== "playing") {
+        ctx.fillStyle = "rgba(23, 50, 77, 0.78)";
+        ctx.fillRect(0, 150, canvas.width, 110);
+        ctx.fillStyle = "white";
+        ctx.font = "bold 24px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText(phase === "ended" ? result : phase === "paused" ? "Paused" : "Ready to battle?", canvas.width / 2, 195);
+        ctx.font = "16px system-ui";
+        ctx.fillText(phase === "ended" ? "Choose Restart for a new round." : "Use the buttons below the arena.", canvas.width / 2, 228);
+        ctx.textAlign = "left";
       }
     }
 
+    start.addEventListener("click", () => {
+      if (phase !== "ready" && phase !== "paused") return;
+      keys.clear();
+      phase = "playing";
+      draw();
+      canvas.focus();
+    });
+    function pauseRound() {
+      keys.clear();
+      if (phase === "playing") phase = "paused";
+      draw();
+    }
+    pause.addEventListener("click", pauseRound);
+    window.addEventListener("blur", pauseRound);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) pauseRound(); });
+    document.getElementById("restart").addEventListener("click", reset);
     reset();
-    setInterval(step, 150);
+    setInterval(update, 30);
   </script>
 </body>
 </html>
 ```
 
-The demonstration pages pause the automatic timer, then make known steps to show growth and a wall collision. The playable page advances every 150 milliseconds.
+<!-- game-stage-figures:two-player -->
 
-![Snake Grid in Chrome before the snake reaches the food.](Quarto_Doc/figures/chapter_09/snake-start.png){#fig-ch09-snake-start fig-alt="A three-cell green snake faces red food on a square grid, with Score: 0." width="100%"}
-![Snake Grid in Chrome after the head reaches food and the snake grows.](Quarto_Doc/figures/chapter_09/snake-food.png){#fig-ch09-snake-food fig-alt="The green snake is four cells long and the page shows Score: 1." width="100%"}
-![Snake Grid in Chrome after a wall collision ends the game.](Quarto_Doc/figures/chapter_09/snake-wall.png){#fig-ch09-snake-wall fig-alt="The snake has reached the right wall and the page says Game over! Score: 0. Press Restart." width="100%"}
+The empty canvas in the first two views is expected: JavaScript draws the robots and shots in the gameplay views.
 
-**Read the pictures:** The first snake has three cells. After three rightward steps, its head reaches food: `unshift` adds the new head, `score++` runs, and the tail is kept, so the snake has four cells. In the last picture, the next head would be outside the grid, so the game sets `gameOver` and stops updating until Restart.
+![Structure: headings, controls, canvas, and buttons without CSS or JavaScript.](Quarto_Doc/figures/chapter_15/arena-html.png){#fig-ch15-arena-html fig-alt="Structure: headings, controls, canvas, and buttons without CSS or JavaScript." width="100%"}
 
-::: {.callout-note .advanced-study title="Advanced Study | Game state as data" icon="false" collapse="false"}
+![Style: the two-player game with CSS applied. JavaScript has not drawn the robots yet.](Quarto_Doc/figures/chapter_15/arena-style.png){#fig-ch15-arena-style fig-alt="Style: the two-player game with CSS applied. JavaScript has not drawn the robots yet." width="100%"}
 
-[OPTIONAL DEEPER DIVE]{.study-badge}
+![Two-player version: both human players move independently and transform into faster rovers.](Quarto_Doc/figures/chapter_15/arena-duel.png){#fig-ch15-arena-duel fig-alt="Two-player version: both human players move independently and transform into faster rovers." width="100%"}
 
-Snake works well because the entire game can be described as data: an array of body cells, a direction, food coordinates, and score. Separating state from drawing makes the program easier to reason about. The screen becomes a picture of the current state rather than the place where the state is stored.
+![Two-player version: three hits end the round and announce Player 1 as the winner.](Quarto_Doc/figures/chapter_15/arena-duel-win.png){#fig-ch15-arena-duel-win fig-alt="Two-player version: three hits end the round and announce Player 1 as the winner." width="100%"}
+
+<!-- /game-stage-figures:two-player -->
+
+## Let the computer control the opponents
+
+Now keep the arena and shared rules, but replace the second human controller with three computer controllers. You still read the blue player's W, A, S, D, F, and G keys. The red robots make their own decisions.
+
+The one-player version's `controls` array has only the first player's keys. Its `reset()` creates four robots, gives the player 5 HP and each opponent 2 HP, and staggers the opponents' first shots:
 
 ```javascript
-const snake = [
-  {x: 3, y: 2},
-  {x: 2, y: 2}
-];
+function reset() {
+  robots = [
+    makeRobot(0, "YOU", 70, 196, "#2463bb", "blue", 5),
+    makeRobot(1, "BOT 1", 610, 66, "#bb4057", "red", 2),
+    makeRobot(2, "BOT 2", 610, 196, "#bb4057", "red", 2),
+    makeRobot(3, "BOT 3", 610, 326, "#bb4057", "red", 2)
+  ];
+  // Stagger the first shots so all three opponents do not fire together.
+  for (let i = 1; i < robots.length; i++) robots[i][COOLDOWN] = i * 20;
+  shots = [];
+  keys.clear();
+  phase = "ready";
+  result = "";
+  draw();
+}
+```
+The computer controller uses simple rules:
+
+1. Move vertically until it is nearly lined up with the player.
+2. If far away horizontally, move closer. If too close, back away.
+3. When lined up horizontally or vertically, aim toward the player and try to fire.
+
+`Math.sign` gives `-1`, `0`, or `1`, turning a distance into a direction. `Math.abs` gives the distance without its sign.
+
+```javascript
+function controlComputer(robot) {
+  const player = robots[0];
+  if (robot[HP] <= 0 || player[HP] <= 0) return;
+  let dx = player[X] - robot[X];
+  let dy = player[Y] - robot[Y];
+  // First line up vertically, then approach or keep a little distance.
+  if (Math.abs(dy) > 10) {
+    move(robot, 0, Math.sign(dy), 1.2);
+  } else if (Math.abs(dx) > 180) {
+    move(robot, Math.sign(dx), 0, 1.2);
+  } else if (Math.abs(dx) < 100) {
+    move(robot, -Math.sign(dx || 1), 0, 1.2);
+  }
+  dx = player[X] - robot[X];
+  dy = player[Y] - robot[Y];
+  const linedUp = Math.abs(dy) < 16 || Math.abs(dx) < 16;
+  if (linedUp) {
+    robot[DX] = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx || 1) : 0;
+    robot[DY] = robot[DX] === 0 ? Math.sign(dy || 1) : 0;
+    if (robot[COOLDOWN] === 0 && !shots.some(shot => shot[SHOT_OWNER] === robot[ID])) {
+      fire(robot);
+      robot[COOLDOWN] = 45;
+    }
+  }
+}
+```
+The opponents move `1.2` pixels per update, slower than the player in either form. They wait 45 updates between shots and may each have one active shot. They stay in robot form in this version. Their red shots cannot damage one another.
+
+These are programmed rules, not a learning system. The robots do not plan paths around scenery; the landmarks are decorative and do not block them.
+
+**Code:** Start the one-player version and watch a red robot move toward your row. Move up or down and watch it adjust. Standing still lets the opponents line up, so use rover form to change position.
+
+**Exercise — Behavior:** Predict what changes if `180` becomes `240` in the approach rule. Change it, restart, and see whether the robot tends to stop farther away.
+
+## Update every opponent and check the one-player win condition
+
+In the one-player version, the first robot uses the keyboard controller. A loop gives every other robot a computer turn:
+
+```javascript
+controlRobot(robots[0], controls[0]);
+for (let i = 1; i < robots.length; i++) controlComputer(robots[i]);
+```
+The loop starts at `1` because index `0` belongs to the player. The computer controller returns immediately for a robot with no health.
+
+The win check needs all opponents to be defeated:
+
+```javascript
+const playerLost = robots[0][HP] <= 0;
+const allBotsLost = robots.slice(1).every(robot => robot[HP] <= 0);
+```
+`slice(1)` selects the opponents. `every` is true only when all of them meet the condition. Defeating the first red robot does not end the battle. If both the player and the final opponent lose their last health point in the same update, the result is a draw.
+
+**Code:** Compare the two complete `update()` functions. Find the keyboard-controller calls, computer-controller loop, and win check.
+
+**Exercise — Structure and Behavior:** Give the blue robot 6 HP in the one-player version and leave the opponents unchanged. Update the visible instructions, then test whether Restart restores the new value.
+
+## Play the one-player version {.unnumbered}
+
+Open the [one-player companion game](Quarto_Doc/games/robot-arena/one-player.html), or open `workspace/chapter15-robot-explorer/one-player.html`. Save the following complete page as `one-player.html` to make your own copy. It includes the shared rules plus the computer controller. Keep it beside `two-player.html` if you want to switch versions using their links.
+
+[COMPLETE ONE-PLAYER EXAMPLE | `one-player.html`]{.code-label}
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot Arena | One-player version</title>
+  <style>
+    body { margin: 0; padding: 24px; background: #e9f4ff; color: #17324d; font-family: system-ui, sans-serif; }
+    main { max-width: 760px; margin: auto; padding: 24px; background: white; border-radius: 18px; }
+    h1 { margin: 12px 0; } a { color: #215cb0; }
+    nav { display: flex; flex-wrap: wrap; gap: 16px; }
+    canvas { display: block; width: 100%; background: #edf9e8; border: 2px solid #17324d; box-sizing: border-box; }
+    canvas:focus { outline: 3px solid #e5a521; outline-offset: 3px; }
+    button { margin: 4px 8px 0 0; padding: 10px 18px; font: inherit; cursor: pointer; }
+    #status { min-height: 1.5em; font-weight: bold; }
+    .controls { padding: 12px; background: #f0f5fc; border-radius: 8px; line-height: 1.7; }
+    kbd { font-family: inherit; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="Game versions"><a href="index.html">Choose a version</a><a href="two-player.html">Two-player version</a><a href="one-player.html">One-player version</a></nav>
+    <h1>Robot Arena</h1>
+    <h2>One-player version</h2>
+    <p>Computer robots move, aim, and fire automatically. Dodge their shots and return fire.</p>
+    <p class="controls"><strong>You (blue):</strong> <kbd>W A S D</kbd> move, <kbd>F</kbd> shoot, <kbd>G</kbd> transform.<br>
+      Defeat all three red computer robots. You have 5 HP; each opponent has 2 HP.</p>
+    <p>Move to aim. Hold the fire key to shoot. Rover form moves faster; both forms can shoot.</p>
+    <canvas id="game" width="720" height="420" tabindex="0" aria-label="Robot Arena. Controls are listed above. Start the round with the button below."></canvas>
+    <p id="hud"></p>
+    <p id="status" role="status"></p>
+    <button id="start" type="button">Start round</button>
+    <button id="pause" type="button">Pause</button>
+    <button id="restart" type="button">Restart</button>
+  </main>
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const status = document.getElementById("status");
+    const hud = document.getElementById("hud");
+    const start = document.getElementById("start");
+    const pause = document.getElementById("pause");
+    const keys = new Set();
+    let robots, shots, phase, result;
+
+    const X = 0, Y = 1, SIZE = 2;
+    const DX = 3, DY = 4, COLOR = 5, TEAM = 6;
+    const ID = 7, NAME = 8, HP = 9, MAX_HP = 10;
+    const ROVER = 11, COOLDOWN = 12;
+    const SHOT_OWNER = 7, SHOT_ACTIVE = 8;
+
+    function makeRobot(id, name, x, y, color, team, hp) {
+      return [x, y, 28, id === 0 ? 1 : -1, 0, color, team, id, name, hp, hp, false, 0];
+    }
+
+    const LEFT = 0, RIGHT = 1, UP = 2, DOWN = 3;
+    const FIRE = 4, TRANSFORM = 5;
+    const controls = [
+      ["KeyA", "KeyD", "KeyW", "KeyS", "KeyF", "KeyG"]
+    ];
+
+    function reset() {
+      robots = [
+        makeRobot(0, "YOU", 70, 196, "#2463bb", "blue", 5),
+        makeRobot(1, "BOT 1", 610, 66, "#bb4057", "red", 2),
+        makeRobot(2, "BOT 2", 610, 196, "#bb4057", "red", 2),
+        makeRobot(3, "BOT 3", 610, 326, "#bb4057", "red", 2)
+      ];
+      // Stagger the first shots so all three opponents do not fire together.
+      for (let i = 1; i < robots.length; i++) robots[i][COOLDOWN] = i * 20;
+      shots = [];
+      keys.clear();
+      phase = "ready";
+      result = "";
+      draw();
+    }
+
+    const usedKeys = controls.flat();
+    canvas.addEventListener("keydown", event => {
+      if (!usedKeys.includes(event.code)) return;
+      event.preventDefault();
+      if (phase !== "playing") return;
+      keys.add(event.code);
+      for (let i = 0; i < controls.length; i++) {
+        if (event.code === controls[i][TRANSFORM] && !event.repeat && robots[i][HP] > 0) {
+          robots[i][ROVER] = !robots[i][ROVER];
+        }
+      }
+    });
+    window.addEventListener("keyup", event => keys.delete(event.code));
+    canvas.addEventListener("blur", () => keys.clear());
+
+    function move(robot, dx, dy, speed) {
+      if (dx === 0 && dy === 0) return;
+      robot[DX] = dx;
+      robot[DY] = dy;
+      robot[X] = Math.max(0, Math.min(canvas.width - robot[SIZE], robot[X] + dx * speed));
+      robot[Y] = Math.max(0, Math.min(canvas.height - robot[SIZE], robot[Y] + dy * speed));
+    }
+
+    function controlRobot(robot, control) {
+      if (robot[HP] <= 0) return;
+      const right = Number(keys.has(control[RIGHT]));
+      const left = Number(keys.has(control[LEFT]));
+      const dx = right - left;
+
+      let dy = 0;
+      if (dx === 0) {
+        const down = Number(keys.has(control[DOWN]));
+        const up = Number(keys.has(control[UP]));
+        dy = down - up;
+      }
+      move(robot, dx, dy, robot[ROVER] ? 4 : 2.5);
+      if (keys.has(control[FIRE])) fire(robot);
+    }
+
+    function fire(robot) {
+      if (robot[HP] <= 0 || robot[COOLDOWN] > 0) return;
+
+      const hasShot = shots.some(shot => shot[SHOT_OWNER] === robot[ID]);
+      if (hasShot) return;
+
+      const newShot = [robot[X] + 10, robot[Y] + 10, 8, robot[DX], robot[DY],
+        robot[COLOR], robot[TEAM], robot[ID], true];
+      shots.push(newShot);
+      robot[COOLDOWN] = 15;
+    }
+
+    function overlaps(a, b) {
+      return a[X] < b[X] + b[SIZE] && a[X] + a[SIZE] > b[X] &&
+             a[Y] < b[Y] + b[SIZE] && a[Y] + a[SIZE] > b[Y];
+    }
+
+    function updateShots() {
+      for (const shot of shots) {
+        shot[X] += shot[DX] * 8;
+        shot[Y] += shot[DY] * 8;
+        for (const robot of robots) {
+          if (robot[HP] > 0 && robot[TEAM] !== shot[TEAM] && overlaps(shot, robot)) {
+            robot[HP]--;
+            shot[SHOT_ACTIVE] = false;
+            break;
+          }
+        }
+        if (shot[X] + shot[SIZE] < 0 || shot[X] > canvas.width ||
+            shot[Y] + shot[SIZE] < 0 || shot[Y] > canvas.height) shot[SHOT_ACTIVE] = false;
+      }
+      shots = shots.filter(shot => shot[SHOT_ACTIVE]);
+    }
+
+    function controlComputer(robot) {
+      const player = robots[0];
+      if (robot[HP] <= 0 || player[HP] <= 0) return;
+      let dx = player[X] - robot[X];
+      let dy = player[Y] - robot[Y];
+      // First line up vertically, then approach or keep a little distance.
+      if (Math.abs(dy) > 10) {
+        move(robot, 0, Math.sign(dy), 1.2);
+      } else if (Math.abs(dx) > 180) {
+        move(robot, Math.sign(dx), 0, 1.2);
+      } else if (Math.abs(dx) < 100) {
+        move(robot, -Math.sign(dx || 1), 0, 1.2);
+      }
+      dx = player[X] - robot[X];
+      dy = player[Y] - robot[Y];
+      const linedUp = Math.abs(dy) < 16 || Math.abs(dx) < 16;
+      if (linedUp) {
+        robot[DX] = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx || 1) : 0;
+        robot[DY] = robot[DX] === 0 ? Math.sign(dy || 1) : 0;
+        if (robot[COOLDOWN] === 0 && !shots.some(shot => shot[SHOT_OWNER] === robot[ID])) {
+          fire(robot);
+          robot[COOLDOWN] = 45;
+        }
+      }
+    }
+
+    function update() {
+      if (phase !== "playing") return;
+      for (const robot of robots) robot[COOLDOWN] = Math.max(0, robot[COOLDOWN] - 1);
+      controlRobot(robots[0], controls[0]);
+      for (let i = 1; i < robots.length; i++) controlComputer(robots[i]);
+      updateShots();
+      const playerLost = robots[0][HP] <= 0;
+      const allBotsLost = robots.slice(1).every(robot => robot[HP] <= 0);
+      if (playerLost || allBotsLost) {
+        result = playerLost && allBotsLost ? "Draw!" : playerLost ? "The computer robots win!" : "You defeated all three robots!";
+        phase = "ended";
+        keys.clear();
+      }
+      draw();
+    }
+
+    function drawRobot(robot) {
+      if (robot[HP] <= 0) return;
+      const x = robot[X];
+      const y = robot[Y];
+      const size = robot[SIZE];
+      ctx.fillStyle = "#17324d";
+      ctx.font = "bold 11px system-ui";
+      ctx.fillText(robot[NAME], x - 2, y - 14);
+      ctx.fillStyle = "#d1dbe5";
+      ctx.fillRect(x, y - 9, size, 4);
+      ctx.fillStyle = "#21804c";
+      ctx.fillRect(x, y - 9, size * robot[HP] / robot[MAX_HP], 4);
+      ctx.fillStyle = robot[COLOR];
+      ctx.fillRect(x, y, size, size);
+      ctx.fillStyle = "#17324d";
+      if (robot[ROVER]) {
+        ctx.fillRect(x - 3, y, 6, 10);
+        ctx.fillRect(x + 25, y, 6, 10);
+        ctx.fillRect(x - 3, y + 18, 6, 10);
+        ctx.fillRect(x + 25, y + 18, 6, 10);
+      } else {
+        ctx.fillRect(x + 5, y + 28, 6, 5);
+        ctx.fillRect(x + 17, y + 28, 6, 5);
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(x + 5, y + 5, 6, 6);
+      ctx.fillRect(x + 17, y + 5, 6, 6);
+      ctx.fillStyle = "#ffe18a";
+      ctx.fillRect(x + 10 + robot[DX] * 13, y + 10 + robot[DY] * 13, 8, 8);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      // All landmarks are decorative. Robots pass over them and each other.
+      ctx.fillStyle = "#c8e4ba";
+      ctx.fillRect(150, 70, 80, 50);
+      ctx.fillRect(420, 310, 90, 50);
+      ctx.fillStyle = "#b9dfed";
+      ctx.fillRect(310, 55, 100, 45);
+      ctx.fillStyle = "#819bb0";
+      ctx.fillRect(340, 325, 22, 40);
+      ctx.fillStyle = "#ffe18a";
+      ctx.fillRect(336, 320, 30, 10);
+      for (const robot of robots) drawRobot(robot);
+      for (const shot of shots) {
+        ctx.fillStyle = shot[COLOR];
+        ctx.fillRect(shot[X], shot[Y], shot[SIZE], shot[SIZE]);
+      }
+      hud.textContent = robots.map(robot => robot[NAME] + ": " + robot[HP] + "/" + robot[MAX_HP] +
+        " HP (" + (robot[ROVER] ? "rover" : "robot") + ")").join(" | ");
+      status.textContent = phase === "ready" ? "Ready. Choose Start round." :
+        phase === "paused" ? "Paused. Choose Resume." : phase === "ended" ? result : "Round in progress. Aim, dodge, and transform!";
+      start.textContent = phase === "paused" ? "Resume" : "Start round";
+      start.disabled = phase === "playing" || phase === "ended";
+      pause.disabled = phase !== "playing";
+      if (phase !== "playing") {
+        ctx.fillStyle = "rgba(23, 50, 77, 0.78)";
+        ctx.fillRect(0, 150, canvas.width, 110);
+        ctx.fillStyle = "white";
+        ctx.font = "bold 24px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText(phase === "ended" ? result : phase === "paused" ? "Paused" : "Ready to battle?", canvas.width / 2, 195);
+        ctx.font = "16px system-ui";
+        ctx.fillText(phase === "ended" ? "Choose Restart for a new round." : "Use the buttons below the arena.", canvas.width / 2, 228);
+        ctx.textAlign = "left";
+      }
+    }
+
+    start.addEventListener("click", () => {
+      if (phase !== "ready" && phase !== "paused") return;
+      keys.clear();
+      phase = "playing";
+      draw();
+      canvas.focus();
+    });
+    function pauseRound() {
+      keys.clear();
+      if (phase === "playing") phase = "paused";
+      draw();
+    }
+    pause.addEventListener("click", pauseRound);
+    window.addEventListener("blur", pauseRound);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) pauseRound(); });
+    document.getElementById("restart").addEventListener("click", reset);
+    reset();
+    setInterval(update, 30);
+  </script>
+</body>
+</html>
 ```
 
-**Grid coordinates are data, not pixels.** At 20 pixels per cell, `{ x: 3, y: 2 }` is drawn with its top-left corner at pixel `(60, 40)`. Multiplication happens during drawing; positions stay stored as cells.
+<!-- game-stage-figures:one-player -->
 
-**Choose one tail rule.** Section 9.2 shows constant-length movement. When adding Section 9.3, replace the unconditional `snake.pop()` with the conditional version. Keeping both removes the tail twice on an ordinary step.
+![One-player version: the player transforms while three computer robots move, aim, and fire.](Quarto_Doc/figures/chapter_15/arena-solo.png){#fig-ch15-arena-solo fig-alt="One-player version: the player transforms while three computer robots move, aim, and fire." width="100%"}
 
-**Accept one turn per step.** For a more robust game, allow at most one queued turn between updates, so two fast key presses cannot cause an accidental reversal. Food placement should avoid occupied cells.
+![One-player version: losing all five health points ends the round. Restart creates a fresh challenge.](Quarto_Doc/figures/chapter_15/arena-solo-loss.png){#fig-ch15-arena-solo-loss fig-alt="One-player version: losing all five health points ends the round. Restart creates a fresh challenge." width="100%"}
+
+<!-- /game-stage-figures:one-player -->
+
+## Check both versions {.unnumbered}
+
+| Try this | Expected result |
+| --- | --- |
+| Open a version and wait | Nothing moves before Start round |
+| Two-player version: hold D and Left Arrow together | Both players move independently |
+| Press and hold G or L | One transformation occurs per press |
+| Fire, then turn | The shot keeps its original direction |
+| Hold each player's fire key | Each robot has at most one active shot |
+| Two-player version: land three hits on a fresh opponent | The round ends and names the winner |
+| One-player version: leave the blue robot still | Computer robots move, line up, fire, and can win |
+| One-player version: defeat one opponent | The round continues while other opponents remain |
+| Pause or switch away | The world stops until Resume |
+| Restart after moving, transforming, and taking damage | Fresh robots, full health, no shots, and the ready phase return |
+
+::: {.callout-note .advanced-study title="Advanced Study | One robot, different controllers" icon="false" collapse="false"}
+
+The keyboard controller and computer controller make different decisions, but both call the same `move` and `fire` functions. This keeps shot limits, position limits, and collision rules in one place. You can change a shared rule without rewriting it for every opponent.
+
+Try tracing one update in the one-player version: reduce cooldowns, read the player's keys, give each opponent a computer turn, move shots, check health, then draw. The drawing function reads the state; it does not decide who wins.
 
 :::
 
-## Level-up challenges
+::: {.callout-note .advanced-study title="Advanced Study | Small steps and one timer" icon="false" collapse="false"}
 
-::: {.callout-tip .challenge title="Challenge 1" icon="false"}
+This chapter uses a fixed amount of movement per timer update. Browsers do not promise perfectly timed intervals, so the game can slow down when a browser is busy. Later real-time chapters develop more careful timing.
 
-Add obstacles to some grid cells.
+Shots move 8 pixels per update, less than the 28-pixel robot width. Keep the steps small while learning. A very large step can jump across a robot between hit tests.
 
-:::
-
-::: {.callout-tip .challenge title="Challenge 2" icon="false"}
-
-Increase the update speed every five pieces of food.
+Restart changes the data. It does not add a timer. Pause keeps the data and skips updates. These are different jobs, so give them different rules.
 
 :::
 
-::: {.callout-tip .challenge title="Challenge 3" icon="false"}
+## Level-up challenges {.unnumbered}
 
-Add a start screen and a restart key.
+::: {.callout-tip .challenge title="Challenge 1 | Make the arena yours" icon="false"}
+
+1. **Structure:** Choose two new landmark positions. Keep the existing robots and controls.
+2. **Style:** Draw a landing pad and a tower. Keep them decorative so you can focus on drawing.
+3. **Behavior:** Move and aim around the new scenery. Check that landmarks do not accidentally change shots or health.
 
 :::
+
+::: {.callout-tip .challenge title="Challenge 2 | Balance the duel" icon="false"}
+
+1. **Structure:** Write down a new starting-health rule for both human players.
+2. **Style:** Update the instructions and check the health bars.
+3. **Behavior:** Change one value at a time: health, rover speed, or fire cooldown. Play two rounds, swap controls with your friend, and explain which change affected the duel most.
+
+:::
+
+::: {.callout-tip .challenge title="Challenge 3 | A computer rover" icon="false"}
+
+1. **Structure:** Reuse each computer robot's `rover` and `hp` properties.
+2. **Style:** Let the existing drawing code show wheels when an opponent changes form.
+3. **Behavior:** In the computer controller, set rover form when health reaches 1. Choose its movement speed from that form instead of always using `1.2`. Check that defeated opponents still cannot act and Restart restores robot form.
+
+:::
+
+## Check your understanding {.unnumbered}
+
+1. Why does a set of held keys help two people play together?
+2. Which properties change when a robot transforms, and which stay the same?
+3. Why does a shot remember its own direction and team?
+4. What prevents a single shot from damaging several robots?
+5. How does the one-player version decide that all opponents have been defeated?
+6. Why does restarting the game leave the timer count unchanged?
+
+## Check your development flow {.unnumbered}
+
+Describe one concept you read, the code you ran, and the exercise you completed. Explain what you built, what you styled, and which behavior you changed. Record one prediction and the result you observed before choosing the next small improvement.
 
 # Game Studio {#sec-ch10}
 

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="340" viewBox="0 0 920 340" role="img" aria-labelledby="title desc">
+  <title id="title">Different controllers, shared robot rules</title>
+  <desc id="desc">The two-player version gets instructions from two players. The one-player version gets instructions from one player and three computer robots. Both use the same movement, shooting, hit detection, and drawing rules.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#425b7a"/></marker></defs>
+  <rect width="920" height="340" rx="20" fill="#f3f7fc"/>
+  <g font-family="system-ui, sans-serif" fill="#17324d">
+    <text x="30" y="38" font-size="23" font-weight="bold">Same arena. Different controllers.</text>
+    <rect x="30" y="65" width="295" height="95" rx="12" fill="#dcecff" stroke="#2463bb" stroke-width="2"/>
+    <text x="48" y="94" font-size="19" font-weight="bold">Two-player version</text>
+    <text x="48" y="123" font-size="16">Player 1 keys + Player 2 keys</text>
+    <text x="48" y="146" font-size="16">Both robots follow keyboard input.</text>
+    <rect x="30" y="185" width="295" height="100" rx="12" fill="#f0e5ff" stroke="#8152af" stroke-width="2"/>
+    <text x="48" y="214" font-size="19" font-weight="bold">One-player version</text>
+    <text x="48" y="243" font-size="16">Player keys + computer decisions</text>
+    <text x="48" y="267" font-size="16">Bots move, line up, and fire.</text>
+    <path d="M 325 112 H 360 V 170 H 395 M 325 235 H 360 V 170" fill="none" stroke="#425b7a" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="400" y="100" width="205" height="140" rx="12" fill="#dcf2e5" stroke="#24815b" stroke-width="2"/>
+    <text x="420" y="132" font-size="19" font-weight="bold">Shared game rules</text>
+    <text x="420" y="162" font-size="17">Move and aim</text>
+    <text x="420" y="188" font-size="17">Shoot and check hits</text>
+    <text x="420" y="214" font-size="17">Update health</text>
+    <path d="M 605 170 H 650" stroke="#425b7a" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="660" y="100" width="230" height="140" rx="12" fill="#fff0d5" stroke="#bd8425" stroke-width="2"/>
+    <text x="678" y="132" font-size="19" font-weight="bold">Show the new state</text>
+    <text x="678" y="162" font-size="17">Robot or rover drawing</text>
+    <text x="678" y="188" font-size="17">Health bars and shots</text>
+    <text x="678" y="214" font-size="17">Winner or next update</text>
+    <text x="30" y="318" font-size="16">Read → Code → Exercise: test one rule before adding the next.</text>
+  </g>
+</svg>

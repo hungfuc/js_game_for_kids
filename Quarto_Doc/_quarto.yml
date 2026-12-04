@@ -34,8 +34,8 @@ book:
     - chapters/12-bouncing-ball.qmd
     - chapters/13-pong.qmd
     - chapters/14-breakout.qmd
-    - chapters/15-snake.qmd
-  - part: 2D Games in Server 
+    - chapters/15-robot-explorer.qmd
+  - part: From Small Games to a 2D Adventure
     chapters:
     - chapters/16-game-studio.qmd
     - chapters/17-real-time-2d.qmd

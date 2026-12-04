@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="332" viewBox="0 0 760 332" role="img" aria-labelledby="title desc">
+  <title id="title">How held keys become a direction</title>
+  <desc id="desc">Number turns true into 1 and false into 0. Holding D and W gives dx = 1 minus 0 and dy = 0, so the robot moves right. Holding only W gives dx = 0 minus 0 and dy = 0 minus 1, so it moves up.</desc>
+  <defs>
+    <marker id="direction" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" viewBox="0 0 8 8">
+      <path d="M 0 0 L 8 4 L 0 8 Z" fill="#215cb0"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="758" height="330" rx="18" fill="#f3f7fc" stroke="#c8d7e9"/>
+  <g font-family="system-ui, sans-serif" fill="#17324d">
+    <text x="24" y="34" font-size="22" font-weight="700">Turn each key check into a number</text>
+    <rect x="24" y="48" width="346" height="39" rx="9" fill="#dcecff"/>
+    <rect x="390" y="48" width="346" height="39" rx="9" fill="#e5ecf3"/>
+    <text x="40" y="73" font-size="17">Held</text>
+    <text x="406" y="73" font-size="17">Released</text>
+    <g font-family="ui-monospace, monospace" font-size="17">
+      <text x="152" y="73">Number(true) → 1</text>
+      <text x="518" y="73">Number(false) → 0</text>
+    </g>
+
+    <rect x="24" y="105" width="346" height="203" rx="12" fill="white" stroke="#c8d7e9"/>
+    <rect x="390" y="105" width="346" height="203" rx="12" fill="white" stroke="#c8d7e9"/>
+    <g font-size="19" font-weight="700">
+      <text x="42" y="135">Hold D and W</text>
+      <text x="408" y="135">Hold W only</text>
+    </g>
+    <g font-size="16" fill="#425b7a">
+      <text x="42" y="166">Right − Left</text>
+      <text x="408" y="166">Right − Left</text>
+      <text x="42" y="225">Horizontal movement takes priority</text>
+      <text x="408" y="225">Down − Up</text>
+    </g>
+    <g font-family="ui-monospace, monospace" font-size="19">
+      <text x="42" y="192">dx = 1 − 0 = +1</text>
+      <text x="408" y="192">dx = 0 − 0 = 0</text>
+      <text x="42" y="251">dy = 0</text>
+      <text x="408" y="251">dy = 0 − 1 = −1</text>
+    </g>
+    <g fill="#215cb0" font-size="17" font-weight="700">
+      <text x="42" y="286">Move right</text>
+      <text x="408" y="286">Move up</text>
+    </g>
+    <g fill="none" stroke="#215cb0" stroke-width="3" marker-end="url(#direction)">
+      <path d="M 153 280 H 193"/>
+      <path d="M 504 291 V 271"/>
+    </g>
+  </g>
+</svg>

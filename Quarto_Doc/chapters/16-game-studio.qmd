@@ -10,7 +10,9 @@
 
 ## Overview {.unnumbered}
 
-Game development is not “write all the code and hope.” Good game designers make a tiny playable version, test it, and improve one rule at a time.
+Use this chapter to design a small game of your own with the skills from the earlier examples. Write the goal in one sentence, build the first playable version, and ask someone to try it. Use what they do to decide which rule or instruction to improve.
+
+Catch the Fruit shows the whole process in one HTML page. The next chapter moves into the Game Lab, where several files work together to run a larger game.
 
 ## Learning Objectives {.unnumbered}
 

@@ -95,6 +95,8 @@ if (brick.alive && hitsBrick(x, y, radius, brick)) {
 }
 ```
 
+In [Chapter 18](18-collision-and-platforms.qmd), you’ll use overlap tests to make walls and platforms solid so a falling robot can land on them.
+
 ## Play Breakout in your browser {.unnumbered}
 
 Save this page as `index.html`, or open `workspace/chapter10-breakout/index.html`. Each brick is an object in the `bricks` array. The loop draws only active bricks and tests the ball against them.

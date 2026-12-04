@@ -1,15 +1,15 @@
 # Finish a Scrolling 2D Adventure {#sec-ch19}
 
 ::: {.chapter-banner}
-[GAME LAB 19 | Robot Orchard: a complete game]{.game-title}
+[GAME LAB 20 | Robot Orchard: a complete game]{.game-title}
 [Camera]{.skill-chip} [Game states]{.skill-chip} [Scoring]{.skill-chip} [Restart]{.skill-chip}
 :::
 
 ## Overview {.unnumbered}
 
-A complete game is not just more effects. It is a collection of rules that agree about what the player is doing, what the world remembers, and when the game ends.
+Bring together the timed movement, solid platforms, and editable artwork from Chapters 17–19. The level is wider than the canvas, so add a camera that follows the robot as it explores.
 
-Connect movement, collisions, artwork, camera scrolling, and game rules into one playable adventure. Make winning, losing, pausing, and restarting predictable.
+Finish the adventure by connecting gems, hazards, lives, and the exit. Play from start to finish to check both endings, then restart and see whether the game restores everything it needs for a fresh run.
 
 ::: {.callout-important .setup title="Local HTTP server required" icon="false"}
 

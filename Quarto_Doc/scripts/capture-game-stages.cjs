@@ -20,7 +20,8 @@ const chapterNumber = n => n + 1;
 const chapterText = n => fs.readFileSync(path.join(root,'chapters',chapters.find(f=>Number(f.slice(0,2))===chapterNumber(n))), 'utf8');
 function example(n) {
   let html, base = root;
-  if (companion[n]) { base=path.join(root,'games',companion[n]); html=fs.readFileSync(path.join(base,'index.html'),'utf8'); }
+  if (n===14) { base=path.join(root,'games','robot-arena'); html=fs.readFileSync(path.join(base,'two-player.html'),'utf8'); }
+  else if (companion[n]) { base=path.join(root,'games',companion[n]); html=fs.readFileSync(path.join(base,'index.html'),'utf8'); }
   else if (n===3) {
     html=example(2).html;
     const css=blocks(chapterText(3)).filter(m=>m[1]==='css').sort((a,b)=>b[2].length-a[2].length)[0][2];
@@ -55,7 +56,7 @@ const manifest=fs.existsSync(manifestPath)?JSON.parse(fs.readFileSync(manifestPa
       fs.mkdirSync(folder,{recursive:true});
       const entries=[];
       const errors=[];
-      const page=await browser.newPage({viewport:{width:n>=15?1100:900,height:n>=15?960:560},deviceScaleFactor:1.5});
+      const page=await browser.newPage({viewport:{width:n>=15?1100:900,height:n===14?1000:n>=15?960:560},deviceScaleFactor:1.5});
       page.on('pageerror',e=>errors.push(e.message));
       page.on('console',m=>{if(m.type()==='error') console.error('Browser:',m.text())});
       page.on('requestfailed',r=>console.error('Request failed:',r.url(),r.failure()?.errorText));
@@ -69,9 +70,9 @@ const manifest=fs.existsSync(manifestPath)?JSON.parse(fs.readFileSync(manifestPa
       const {html}=example(n);
       const staticHTML=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
       await page.setContent(staticHTML.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'').replace(/\sstyle=("[^"]*"|'[^']*')/gi,''));
-      await shot('stage-html', 'Structure: HTML only, before CSS or JavaScript.');
+      await shot(n===14?'arena-html':'stage-html', 'Structure: HTML only, before CSS or JavaScript.');
       await page.setContent(staticHTML);
-      await shot('stage-style', /<style/i.test(staticHTML)?'Style: the same HTML with CSS applied; JavaScript is still off.':'Style check: this example has no custom CSS, so its appearance still uses browser defaults.');
+      await shot(n===14?'arena-style':'stage-style', /<style/i.test(staticHTML)?'Style: the same HTML with CSS applied; JavaScript is still off.':'Style check: this example has no custom CSS, so its appearance still uses browser defaults.');
       // Clock control changes only when browser callbacks run, not game rules.
       await page.addInitScript(()=>{
         let queue=new Map(),id=0,time=0;
@@ -123,6 +124,39 @@ const manifest=fs.existsSync(manifestPath)?JSON.parse(fs.readFileSync(manifestPa
           for(let i=0;i<10;i++) await page.locator(monster).click({force:true});
           await shot('behavior-master','After building the score to ten, the game displays its master-level message.');
         }
+      }
+      if(n===14) {
+        // Control the game's interval callbacks so screenshots use exact updates.
+        await page.addInitScript(()=>{
+          window.__arenaTimers=[];
+          window.setInterval=callback=>window.__arenaTimers.push(callback);
+          window.__arenaTick=count=>{for(let i=0;i<count;i++)for(const fn of window.__arenaTimers)fn();};
+        });
+        await page.goto(origin+'/games/robot-arena/index.html');
+        await shot('arena-chooser','Choose the two-player version to play with a friend or the one-player version to face three computer robots.');
+        await page.goto(origin+'/games/robot-arena/two-player.html');
+        await page.locator('#start').click();
+        await page.keyboard.down('KeyD');await page.keyboard.down('ArrowLeft');
+        await page.evaluate(()=>window.__arenaTick(30));
+        await page.keyboard.up('KeyD');await page.keyboard.up('ArrowLeft');
+        await page.keyboard.press('KeyG');await page.keyboard.press('KeyL');
+        await page.evaluate(()=>window.__arenaTick(1));
+        await shot('arena-duel','Two-player version: both human players move independently and transform into faster rovers.');
+        await page.locator('#restart').click();await page.locator('#start').click();
+        await page.keyboard.down('KeyF');await page.evaluate(()=>window.__arenaTick(300));await page.keyboard.up('KeyF');
+        if(!(await page.locator('#status').innerText()).includes('Player 1 wins!')) throw Error('Duel win failed');
+        await shot('arena-duel-win','Two-player version: three hits end the round and announce Player 1 as the winner.');
+        await page.goto(origin+'/games/robot-arena/one-player.html');
+        await page.locator('#start').click();
+        await page.keyboard.down('KeyW');await page.keyboard.down('KeyF');
+        await page.evaluate(()=>window.__arenaTick(40));
+        await page.keyboard.up('KeyW');await page.keyboard.up('KeyF');
+        await page.keyboard.press('KeyG');await page.evaluate(()=>window.__arenaTick(1));
+        await shot('arena-solo','One-player version: the player transforms while three computer robots move, aim, and fire.');
+        await page.locator('#restart').click();await page.locator('#start').click();
+        await page.evaluate(()=>window.__arenaTick(940));
+        if(!(await page.locator('#status').innerText()).includes('The computer robots win!')) throw Error('Solo loss failed');
+        await shot('arena-solo-loss','One-player version: losing all five health points ends the round. Restart creates a fresh challenge.');
       }
       if(n>=15) {
         await page.goto(`${origin}/games/${companion[n]}/index.html`);
@@ -201,7 +235,7 @@ const manifest=fs.existsSync(manifestPath)?JSON.parse(fs.readFileSync(manifestPa
         }
       }
       if(errors.length) throw Error(`Chapter ${chapterNumber(n)} runtime errors: ${errors.join('; ')}`);
-      manifest[chapterNumber(n)]={chapter:chapters.find(f=>Number(f.slice(0,2))===chapterNumber(n)),source:companion[n]?`games/${companion[n]}/index.html`:'complete chapter code',captures:entries};
+      manifest[chapterNumber(n)]={chapter:chapters.find(f=>Number(f.slice(0,2))===chapterNumber(n)),source:n===14?'games/robot-arena/two-player.html':companion[n]?`games/${companion[n]}/index.html`:'complete chapter code',captures:entries};
       fs.writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+'\n');
       await page.close();
     }

@@ -60,7 +60,14 @@ for number in range(2, 23):
         pos = complete.end()
         content = '\n\n'.join(figure(e,number + 1) for e in behavior)
         text = text[:pos] + '\n\n<!-- game-stage-figures:data -->\n\n' + content + '\n\n<!-- /game-stage-figures:data -->' + text[pos:]
-    elif 6 <= number <= 14:
+    elif number == 14:
+        two_player_views = stages + [e for e in behavior if Path(e['file']).stem in ('arena-duel', 'arena-duel-win')]
+        one_player_views = [e for e in behavior if Path(e['file']).stem in ('arena-solo', 'arena-solo-loss')]
+        note = 'The empty canvas in the first two views is expected: JavaScript draws the robots and shots in the gameplay views.'
+        content = note + '\n\n' + '\n\n'.join(figure(e, number + 1) for e in two_player_views)
+        text = insert_after_code(text, '## Play the two-player version', content, 'two-player', 'html')
+        text = insert_after_code(text, '## Play the one-player version', '\n\n'.join(figure(e, number + 1) for e in one_player_views), 'one-player', 'html')
+    elif 6 <= number <= 13:
         full = [m for m in re.finditer(r'^```html\n([\s\S]*?)^```', text, re.M) if '<!doctype html>' in m[1]]
         complete = max(full, key=lambda m:len(m[1]))
         content = '\n\n'.join(figure(e,number + 1) for e in entries)

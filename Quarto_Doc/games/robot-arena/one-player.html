@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot Arena | One-player version</title>
+  <style>
+    body { margin: 0; padding: 24px; background: #e9f4ff; color: #17324d; font-family: system-ui, sans-serif; }
+    main { max-width: 760px; margin: auto; padding: 24px; background: white; border-radius: 18px; }
+    h1 { margin: 12px 0; } a { color: #215cb0; }
+    nav { display: flex; flex-wrap: wrap; gap: 16px; }
+    canvas { display: block; width: 100%; background: #edf9e8; border: 2px solid #17324d; box-sizing: border-box; }
+    canvas:focus { outline: 3px solid #e5a521; outline-offset: 3px; }
+    button { margin: 4px 8px 0 0; padding: 10px 18px; font: inherit; cursor: pointer; }
+    #status { min-height: 1.5em; font-weight: bold; }
+    .controls { padding: 12px; background: #f0f5fc; border-radius: 8px; line-height: 1.7; }
+    kbd { font-family: inherit; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="Game versions"><a href="index.html">Choose a version</a><a href="two-player.html">Two-player version</a><a href="one-player.html">One-player version</a></nav>
+    <h1>Robot Arena</h1>
+    <h2>One-player version</h2>
+    <p>Computer robots move, aim, and fire automatically. Dodge their shots and return fire.</p>
+    <p class="controls"><strong>You (blue):</strong> <kbd>W A S D</kbd> move, <kbd>F</kbd> shoot, <kbd>G</kbd> transform.<br>
+      Defeat all three red computer robots. You have 5 HP; each opponent has 2 HP.</p>
+    <p>Move to aim. Hold the fire key to shoot. Rover form moves faster; both forms can shoot.</p>
+    <canvas id="game" width="720" height="420" tabindex="0" aria-label="Robot Arena. Controls are listed above. Start the round with the button below."></canvas>
+    <p id="hud"></p>
+    <p id="status" role="status"></p>
+    <button id="start" type="button">Start round</button>
+    <button id="pause" type="button">Pause</button>
+    <button id="restart" type="button">Restart</button>
+  </main>
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const status = document.getElementById("status");
+    const hud = document.getElementById("hud");
+    const start = document.getElementById("start");
+    const pause = document.getElementById("pause");
+    const keys = new Set();
+    let robots, shots, phase, result;
+
+    const X = 0, Y = 1, SIZE = 2;
+    const DX = 3, DY = 4, COLOR = 5, TEAM = 6;
+    const ID = 7, NAME = 8, HP = 9, MAX_HP = 10;
+    const ROVER = 11, COOLDOWN = 12;
+    const SHOT_OWNER = 7, SHOT_ACTIVE = 8;
+
+    function makeRobot(id, name, x, y, color, team, hp) {
+      return [x, y, 28, id === 0 ? 1 : -1, 0, color, team, id, name, hp, hp, false, 0];
+    }
+
+    const LEFT = 0, RIGHT = 1, UP = 2, DOWN = 3;
+    const FIRE = 4, TRANSFORM = 5;
+    const controls = [
+      ["KeyA", "KeyD", "KeyW", "KeyS", "KeyF", "KeyG"]
+    ];
+
+    function reset() {
+      robots = [
+        makeRobot(0, "YOU", 70, 196, "#2463bb", "blue", 5),
+        makeRobot(1, "BOT 1", 610, 66, "#bb4057", "red", 2),
+        makeRobot(2, "BOT 2", 610, 196, "#bb4057", "red", 2),
+        makeRobot(3, "BOT 3", 610, 326, "#bb4057", "red", 2)
+      ];
+      // Stagger the first shots so all three opponents do not fire together.
+      for (let i = 1; i < robots.length; i++) robots[i][COOLDOWN] = i * 20;
+      shots = [];
+      keys.clear();
+      phase = "ready";
+      result = "";
+      draw();
+    }
+
+    const usedKeys = controls.flat();
+    canvas.addEventListener("keydown", event => {
+      if (!usedKeys.includes(event.code)) return;
+      event.preventDefault();
+      if (phase !== "playing") return;
+      keys.add(event.code);
+      for (let i = 0; i < controls.length; i++) {
+        if (event.code === controls[i][TRANSFORM] && !event.repeat && robots[i][HP] > 0) {
+          robots[i][ROVER] = !robots[i][ROVER];
+        }
+      }
+    });
+    window.addEventListener("keyup", event => keys.delete(event.code));
+    canvas.addEventListener("blur", () => keys.clear());
+
+    function move(robot, dx, dy, speed) {
+      if (dx === 0 && dy === 0) return;
+      robot[DX] = dx;
+      robot[DY] = dy;
+      robot[X] = Math.max(0, Math.min(canvas.width - robot[SIZE], robot[X] + dx * speed));
+      robot[Y] = Math.max(0, Math.min(canvas.height - robot[SIZE], robot[Y] + dy * speed));
+    }
+
+    function controlRobot(robot, control) {
+      if (robot[HP] <= 0) return;
+      const right = Number(keys.has(control[RIGHT]));
+      const left = Number(keys.has(control[LEFT]));
+      const dx = right - left;
+
+      let dy = 0;
+      if (dx === 0) {
+        const down = Number(keys.has(control[DOWN]));
+        const up = Number(keys.has(control[UP]));
+        dy = down - up;
+      }
+      move(robot, dx, dy, robot[ROVER] ? 4 : 2.5);
+      if (keys.has(control[FIRE])) fire(robot);
+    }
+
+    function fire(robot) {
+      if (robot[HP] <= 0 || robot[COOLDOWN] > 0) return;
+
+      const hasShot = shots.some(shot => shot[SHOT_OWNER] === robot[ID]);
+      if (hasShot) return;
+
+      const newShot = [robot[X] + 10, robot[Y] + 10, 8, robot[DX], robot[DY],
+        robot[COLOR], robot[TEAM], robot[ID], true];
+      shots.push(newShot);
+      robot[COOLDOWN] = 15;
+    }
+
+    function overlaps(a, b) {
+      return a[X] < b[X] + b[SIZE] && a[X] + a[SIZE] > b[X] &&
+             a[Y] < b[Y] + b[SIZE] && a[Y] + a[SIZE] > b[Y];
+    }
+
+    function updateShots() {
+      for (const shot of shots) {
+        shot[X] += shot[DX] * 8;
+        shot[Y] += shot[DY] * 8;
+        for (const robot of robots) {
+          if (robot[HP] > 0 && robot[TEAM] !== shot[TEAM] && overlaps(shot, robot)) {
+            robot[HP]--;
+            shot[SHOT_ACTIVE] = false;
+            break;
+          }
+        }
+        if (shot[X] + shot[SIZE] < 0 || shot[X] > canvas.width ||
+            shot[Y] + shot[SIZE] < 0 || shot[Y] > canvas.height) shot[SHOT_ACTIVE] = false;
+      }
+      shots = shots.filter(shot => shot[SHOT_ACTIVE]);
+    }
+
+    function controlComputer(robot) {
+      const player = robots[0];
+      if (robot[HP] <= 0 || player[HP] <= 0) return;
+      let dx = player[X] - robot[X];
+      let dy = player[Y] - robot[Y];
+      // First line up vertically, then approach or keep a little distance.
+      if (Math.abs(dy) > 10) {
+        move(robot, 0, Math.sign(dy), 1.2);
+      } else if (Math.abs(dx) > 180) {
+        move(robot, Math.sign(dx), 0, 1.2);
+      } else if (Math.abs(dx) < 100) {
+        move(robot, -Math.sign(dx || 1), 0, 1.2);
+      }
+      dx = player[X] - robot[X];
+      dy = player[Y] - robot[Y];
+      const linedUp = Math.abs(dy) < 16 || Math.abs(dx) < 16;
+      if (linedUp) {
+        robot[DX] = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx || 1) : 0;
+        robot[DY] = robot[DX] === 0 ? Math.sign(dy || 1) : 0;
+        if (robot[COOLDOWN] === 0 && !shots.some(shot => shot[SHOT_OWNER] === robot[ID])) {
+          fire(robot);
+          robot[COOLDOWN] = 45;
+        }
+      }
+    }
+
+    function update() {
+      if (phase !== "playing") return;
+      for (const robot of robots) robot[COOLDOWN] = Math.max(0, robot[COOLDOWN] - 1);
+      controlRobot(robots[0], controls[0]);
+      for (let i = 1; i < robots.length; i++) controlComputer(robots[i]);
+      updateShots();
+      const playerLost = robots[0][HP] <= 0;
+      const allBotsLost = robots.slice(1).every(robot => robot[HP] <= 0);
+      if (playerLost || allBotsLost) {
+        result = playerLost && allBotsLost ? "Draw!" : playerLost ? "The computer robots win!" : "You defeated all three robots!";
+        phase = "ended";
+        keys.clear();
+      }
+      draw();
+    }
+
+    function drawRobot(robot) {
+      if (robot[HP] <= 0) return;
+      const x = robot[X];
+      const y = robot[Y];
+      const size = robot[SIZE];
+      ctx.fillStyle = "#17324d";
+      ctx.font = "bold 11px system-ui";
+      ctx.fillText(robot[NAME], x - 2, y - 14);
+      ctx.fillStyle = "#d1dbe5";
+      ctx.fillRect(x, y - 9, size, 4);
+      ctx.fillStyle = "#21804c";
+      ctx.fillRect(x, y - 9, size * robot[HP] / robot[MAX_HP], 4);
+      ctx.fillStyle = robot[COLOR];
+      ctx.fillRect(x, y, size, size);
+      ctx.fillStyle = "#17324d";
+      if (robot[ROVER]) {
+        ctx.fillRect(x - 3, y, 6, 10);
+        ctx.fillRect(x + 25, y, 6, 10);
+        ctx.fillRect(x - 3, y + 18, 6, 10);
+        ctx.fillRect(x + 25, y + 18, 6, 10);
+      } else {
+        ctx.fillRect(x + 5, y + 28, 6, 5);
+        ctx.fillRect(x + 17, y + 28, 6, 5);
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(x + 5, y + 5, 6, 6);
+      ctx.fillRect(x + 17, y + 5, 6, 6);
+      ctx.fillStyle = "#ffe18a";
+      ctx.fillRect(x + 10 + robot[DX] * 13, y + 10 + robot[DY] * 13, 8, 8);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      // All landmarks are decorative. Robots pass over them and each other.
+      ctx.fillStyle = "#c8e4ba";
+      ctx.fillRect(150, 70, 80, 50);
+      ctx.fillRect(420, 310, 90, 50);
+      ctx.fillStyle = "#b9dfed";
+      ctx.fillRect(310, 55, 100, 45);
+      ctx.fillStyle = "#819bb0";
+      ctx.fillRect(340, 325, 22, 40);
+      ctx.fillStyle = "#ffe18a";
+      ctx.fillRect(336, 320, 30, 10);
+      for (const robot of robots) drawRobot(robot);
+      for (const shot of shots) {
+        ctx.fillStyle = shot[COLOR];
+        ctx.fillRect(shot[X], shot[Y], shot[SIZE], shot[SIZE]);
+      }
+      hud.textContent = robots.map(robot => robot[NAME] + ": " + robot[HP] + "/" + robot[MAX_HP] +
+        " HP (" + (robot[ROVER] ? "rover" : "robot") + ")").join(" | ");
+      status.textContent = phase === "ready" ? "Ready. Choose Start round." :
+        phase === "paused" ? "Paused. Choose Resume." : phase === "ended" ? result : "Round in progress. Aim, dodge, and transform!";
+      start.textContent = phase === "paused" ? "Resume" : "Start round";
+      start.disabled = phase === "playing" || phase === "ended";
+      pause.disabled = phase !== "playing";
+      if (phase !== "playing") {
+        ctx.fillStyle = "rgba(23, 50, 77, 0.78)";
+        ctx.fillRect(0, 150, canvas.width, 110);
+        ctx.fillStyle = "white";
+        ctx.font = "bold 24px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText(phase === "ended" ? result : phase === "paused" ? "Paused" : "Ready to battle?", canvas.width / 2, 195);
+        ctx.font = "16px system-ui";
+        ctx.fillText(phase === "ended" ? "Choose Restart for a new round." : "Use the buttons below the arena.", canvas.width / 2, 228);
+        ctx.textAlign = "left";
+      }
+    }
+
+    start.addEventListener("click", () => {
+      if (phase !== "ready" && phase !== "paused") return;
+      keys.clear();
+      phase = "playing";
+      draw();
+      canvas.focus();
+    });
+    function pauseRound() {
+      keys.clear();
+      if (phase === "playing") phase = "paused";
+      draw();
+    }
+    pause.addEventListener("click", pauseRound);
+    window.addEventListener("blur", pauseRound);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) pauseRound(); });
+    document.getElementById("restart").addEventListener("click", reset);
+    reset();
+    setInterval(update, 30);
+  </script>
+</body>
+</html>

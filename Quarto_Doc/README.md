@@ -56,17 +56,22 @@ The two 2D projects run offline through the local HTTP server; opening their HTM
 | 5 | Behavior: input controls, state, action rules, paper simulation, feedback, reset |
 | 6–10 | JavaScript state, events, decisions, loops, and timing |
 | 11 | Treasure Car: canvas coordinates, drawing, movement, random treasures, and scoring |
-| 12–16 | Bouncing Ball, Pong, Breakout, Snake, and Game Studio |
-| 17 | Real-time 2D loops, input state, velocity, fixed updates |
-| 18 | Rectangle and circle collision, wall response, gravity, jumping |
-| 19 | Original sprites, animation sheets, image loading, JavaScript level data |
-| 20 | Robot Orchard: scrolling camera, enemies, collectibles, lives, restart |
+| 12–15 | Bouncing Ball, Pong, Breakout, and Robot Arena: movement, held keys, and collisions in small games |
+| 16 | Game Studio: design, build, and playtest an original one-file game |
+| 17 | Collision Playground: use speed in pixels per second and fixed updates |
+| 18 | Robot Orchard: use hitboxes and gravity to make walls, platforms, and jumps work |
+| 19 | Robot Orchard: customize the artwork and level layout using the same movement rules |
+| 20 | Robot Orchard: finish the adventure with a scrolling camera, hazards, goals, and restart |
 | 21 | Three.js scenes, cameras, meshes, lighting, movement |
 | 22 | GLB loading, custom models, materials, origins, Asset Workshop |
 | 23 | Rapier worlds, bodies, colliders, synchronization, bounce experiment |
 | 24 | Marble Quest: dynamic obstacles, sensors, scoring, respawn, win rules |
 
 The Treasure Car chapter includes step-by-step explanations, challenges, and two runnable one-file stages in `games/collecting-car/`. Existing chapters retain their visual explanations and callouts.
+
+## Game 15: Robot Arena
+
+Open `games/robot-arena/index.html` to choose **Two-player version** or **One-player version**. Both versions are self-contained HTML pages and also open directly without a server. The blue player uses WASD, F to fire, and G to transform. In the duel, Player 2 uses the arrow keys, K to fire, and L to transform. The chapter includes both complete examples, exercises, and screenshots. Editable workspace copies are in `../workspace/chapter15-robot-explorer/`; run `python3 scripts/sync-robot-arena.py` after editing those copies.
 
 ## Complete companion projects
 
@@ -77,7 +82,7 @@ The Treasure Car chapter includes step-by-step explanations, challenges, and two
 - `games/physics-lab/` - compare three bouncing balls in Rapier
 - `games/marble-quest/` - complete marble-and-collectibles physics game
 
-Shared helpers are in `games/shared/`. The code snippets in the textbook are explanatory selections; the companion folders contain the complete runnable implementations. The early Pong, Breakout, and Snake chapters include complete small examples alongside focused explanatory snippets.
+Shared helpers are in `games/shared/`. The code snippets in the textbook are explanatory selections; the companion folders contain the complete runnable implementations. The early Pong, Breakout, and Robot Arena chapters include complete small examples alongside focused explanatory snippets.
 
 ## Original custom assets
 

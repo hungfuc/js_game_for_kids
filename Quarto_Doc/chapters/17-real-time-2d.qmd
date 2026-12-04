@@ -1,15 +1,15 @@
-# Build a Real-Time 2D Game {#sec-ch16}
+# Make Movement Predictable {#sec-ch16}
 
 ::: {.chapter-banner}
-[GAME LAB 16 | Collision Playground]{.game-title}
+[GAME LAB 17 | Collision Playground]{.game-title}
 [Time]{.skill-chip} [Velocity]{.skill-chip} [Input state]{.skill-chip} [Game loop]{.skill-chip}
 :::
 
 ## Overview {.unnumbered}
 
-A dynamic game keeps changing while you play. The keyboard tells it what you want; the simulation decides what happens; the drawing code shows the result.
+[Bouncing Ball](12-bouncing-ball.qmd) moved the ball on each animation frame, and [Pong](13-pong.qmd) used held keys to move a paddle. This chapter builds on both ideas. In Collision Playground, give the player a speed in **pixels per second** and advance the game in equal time steps. In open space, a player moving at 240 pixels per second travels 240 pixels in one second even when the browser draws fewer pictures.
 
-Move a character smoothly, measure movement in seconds, and separate input, simulation, and drawing. You will use these same ideas in both 2D and 3D games.
+Keep three jobs separate: read the keys, update positions and game rules, and draw the current result. The fixed-step loop you study here also drives Robot Orchard.
 
 ::: {.callout-important .setup title="Local HTTP server required" icon="false"}
 
@@ -40,7 +40,7 @@ Use this plan for the examples and exercises below. Reuse parts that already wor
 
 ## From a moving picture to a moving world
 
-In Bouncing Ball, a few changing numbers created animation. Now imagine a robot that can move, jump, collect a gem, and bump into a wall. Several rules must work together without fighting each other. A useful solution is to keep three jobs separate: **read input**, **update the world**, and **draw the world**.
+Imagine you hold right as the robot approaches a wall. Reading input tells the game that you want to move right. Updating the world moves the robot as far as the rules allow. Drawing shows the robot at the resulting position.
 
 Start with the Collision Playground. Move the blue shape with the arrow keys, switch between a rectangle and a circle, and turn rectangle blocking off. With blocking off, a shape can overlap a wall even though the program correctly notices the collision. Detecting a collision and responding to it are different jobs.
 
